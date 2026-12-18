@@ -262,23 +262,27 @@ const push=()=>{loc('host',{S,at:Date.now()});
 /* ===== Conexión =====
    Los celus no se conectan entre sí: mandan mensajes cifrados por servidores públicos gratuitos (MQTT sobre WebSocket).
    Se usan varios a la vez, así alcanza con que ande uno. El anfitrión escucha en "/h" y cada invitado en su propio canal. */
-const SERVERS=window.PISTA_SERVERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const SERVERS=window.PISTA_SERVERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt','wss://public:public@public.cloud.shiftr.io:443','wss://test.mosquitto.org:8081/mqtt'];
+const VER=3;
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const uid=()=>hex(crypto.getRandomValues(new Uint8Array(8)));
 const CID=uid(),DEV=loc('dev')||uid();loc('dev',DEV);
 let net=null,seq=0,lastQ=0;
 const up=()=>net?net.links.filter(l=>l.ready).length:0;
+const stat=()=>`Versión ${VER}. Servidores: ${net&&up()?net.links.map((l,i)=>l.ready?i+1+(l.eco?'':'?'):0).filter(Boolean).join(', '):'ninguno'} (${up()} de ${SERVERS.length})${net&&net.fail?'. Error: '+esc(net.fail):''}`;
+const small=h=>`<p class="mid" style="font-size:14px">${h}</p>`;
 const shut=n=>{if(n){n.dead=true;n.links.forEach(l=>{try{l.end(true)}catch{}})}};
-const openNet=async(sub,got,ready)=>{shut(net);if(!window.mqtt)return;
+const openNet=(...a)=>openNet2(...a).catch(e=>{console.error(e);if(net)net.fail=String(e.message||e);draw()});
+const openNet2=async(sub,got,ready)=>{shut(net);if(!window.mqtt)return;
   const n=net={links:[],dead:false,seen:new Set(),line:Promise.resolve(),c:code};
   const te=new TextEncoder(),raw=await crypto.subtle.importKey('raw',te.encode('party-games:'+code),'PBKDF2',false,['deriveBits']);
   const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode('pista-unica'),iterations:50000},raw,512);
   n.key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);n.base='party-games/'+hex(bits.slice(32,48));
-  if(n.dead)return;
+  if(n.dead)return;if(!net||net!==n)return;
   n.links=SERVERS.map(u=>{const l=mqtt.connect(u,{clientId:'pg'+uid(),clean:true,keepalive:20,reconnectPeriod:3000,connectTimeout:9000,resubscribe:false,queueQoSZero:false});
-    l.on('connect',()=>l.subscribe(n.base+sub,e=>{if(e||n.dead)return;l.ready=true;ready();draw()}));
+    l.on('connect',()=>l.subscribe(n.base+sub,e=>{if(e||n.dead)return;l.ready=true;l.publish(n.base+sub,'eco');ready();draw()}));
     l.on('close',()=>{if(l.ready&&!n.dead){l.ready=false;draw()}});l.on('error',()=>{});
-    l.on('message',async(_,b)=>{try{b=new Uint8Array(b);const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},n.key,b.slice(12))));
+    l.on('message',async(_,b)=>{if(b.length===3){l.eco=true;draw();return}try{b=new Uint8Array(b);const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},n.key,b.slice(12))));
       if(n.dead||n.seen.has(o.i))return;n.seen.add(o.i);if(n.seen.size>2000)n.seen=new Set([...n.seen].slice(-500));got(String(o.f),o.m)}catch(e){if(e.name!=='OperationError')console.error(e)}});
     return l})};
 const post=(to,m)=>{const n=net;if(!n||!n.key)return;const t=JSON.stringify({i:uid(),f:CID,m});
@@ -354,14 +358,14 @@ home:()=>{const h=location.hash.slice(1).toUpperCase(),inv=/^[A-Z]{4}$/.test(h)?
 <p class="err" role="alert">${esc(err)}</p>
 ${inv?`<button class="go" name="go" value="inv">Entrar a la sala ${inv}</button>`:`<button class="go" name="go" value="new">Crear una sala</button>
 <div class="row"><div><label for="room">O entrá a una con su código</label><input id="room" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="4 letras"></div><button class="sec" style="min-height:56px" name="go" value="join">Entrar</button></div>`}</form>
-${inv?'<button class="alt" data-a="nohash">Crear otra sala o usar otro código</button>':''}${RULES}<p class="mid" style="font-size:14px">Versión 2</p>`,'home'+inv+err+(old?old.code:'')]},
-wait:()=>[`<h2>Conectando con la sala ${esc(code)}</h2><p>${up()?'Este celu ya está conectado. Falta que responda la sala.':'Buscando el servidor…'}</p>${tries>3?`<div class="word" style="text-align:left">${up()?`<p>La sala no responde todavía. Sigo probando. Revisen:</p><ol style="margin-top:8px"><li>Que el código sea ${esc(code)}.</li><li>Que quien creó la sala tenga el juego abierto en pantalla.</li><li>Que todos hayan recargado la página: tiene que decir “Versión 2” en el inicio.</li></ol>`:'<p>Este celu no llega al servidor. Revisá internet, o probá cambiando entre wifi y datos.</p>'}</div>`:''}<div class="push"><button class="alt" data-a="home">Cancelar</button></div>`],
+${inv?'<button class="alt" data-a="nohash">Crear otra sala o usar otro código</button>':''}${RULES}${small('Versión '+VER)}`,'home'+inv+err+(old?old.code:'')]},
+wait:()=>[`<h2>Conectando con la sala ${esc(code)}</h2><p>${up()?'Este celu ya está conectado. Falta que responda la sala.':'Buscando el servidor…'}</p>${tries>3?`<div class="word" style="text-align:left">${up()?`<p>La sala no responde todavía. Sigo probando. Revisen:</p><ol style="margin-top:8px"><li>Que el código sea ${esc(code)}.</li><li>Que quien creó la sala tenga el juego abierto en pantalla.</li><li>Que los dos tengan algún número de servidor en común, abajo de todo.</li><li>Que hayan recargado la página: todos tienen que tener la versión ${VER}.</li></ol>`:'<p>Este celu no llega al servidor. Revisá internet, o probá cambiando entre wifi y datos.</p>'}</div>`:''}<div class="push"><button class="alt" data-a="home">Cancelar</button>${small(stat())}</div>`],
 lobby:v=>{const need=MIN-v.ps.length;return [`<div class="bar"><h2 style="flex:1">${v.H?'Tu sala':'Ya estás adentro'}</h2><button data-a="leave">${v.H?'Cerrar':'Salir'}</button></div>
 <div class="code"><p>Código de la sala</p><b>${esc(v.code)}</b>${v.H?qr()+'<p>Escaneen con la cámara o entren con el link</p>':''}</div>
 <button class="sec" data-a="share">Compartir el link</button>
 ${live('crew',crew(v,v.H))}
 ${v.H?`<details id="own-box"><summary>Sumar palabras de la familia</summary><label for="own">Separadas por coma</label><textarea id="own" placeholder="La quinta, tío Beto, el Falcon">${esc(loc('own')||'')}</textarea><p style="margin-top:8px">Se mezclan con las demás, una por carta. Quedan guardadas solo en este celu.</p></details>`:''}
-<div class="push">${live('go',v.H?`<button class="go" data-a="start" ${need>0?'disabled':''}>${need>0?need===1?'Falta 1 para empezar':`Faltan ${need} para empezar`:`Empezar con ${v.ps.length} jugadores`}</button><p class="mid">No cierres esta pantalla: tu celu coordina la partida.</p>`:`<p class="mid">Esperando que ${esc(v.ps.find(p=>p.k===v.host)?.n||'')} empiece la partida.</p>`)}</div>`,'lobby'+v.code+v.H]},
+<div class="push">${live('st',small(stat()))}${live('go',v.H?`<button class="go" data-a="start" ${need>0?'disabled':''}>${need>0?need===1?'Falta 1 para empezar':`Faltan ${need} para empezar`:`Empezar con ${v.ps.length} jugadores`}</button><p class="mid">No cierres esta pantalla: tu celu coordina la partida.</p>`:`<p class="mid">Esperando que ${esc(v.ps.find(p=>p.k===v.host)?.n||'')} empiece la partida.</p>`)}</div>`,'lobby'+v.code+v.H]},
 pick:v=>v.T?[bar(v)+`<h2>Te toca adivinar</h2><p>Elegí un número. Los demás van a ver la palabra secreta.</p><div class="five">${[1,2,3,4,5].map(i=>`<button data-a="pick" data-n="${i}" ${v.ban.includes(i)?'disabled':''}>${i}</button>`).join('')}</div>${v.ban.length?'<p>No conocían esa palabra. Elegí otro número.</p>':''}`]
  :[bar(v)+`<h2>Adivina ${esc(v.tn)}</h2><p>Está eligiendo un número. Que no te vea la pantalla.</p><ul class="list">${v.five.map((w,i)=>`<li class="${v.ban.includes(i+1)?'ban':''}"><b>${i+1}</b><div>${esc(w)}</div></li>`).join('')}</ul>`],
 write:v=>{const force=v.H&&v.any?`<button class="sec" data-a="force">Seguir sin esperar</button>`:'';
@@ -376,7 +380,7 @@ judge:v=>v.T?[bar(v)+word('Dijiste',v.ans)+`<p class="mid">Los demás deciden si
  :[bar(v)+word(`${esc(v.tn)} dijo`,v.ans)+word('La palabra era',v.word)+`<p class="mid">¿Se lo dan por bueno?</p><div class="push"><button class="go" data-a="judge" data-ok="1">Vale, es lo mismo</button><button class="sec" data-a="judge" data-ok="0">No, falló</button></div>`],
 result:v=>[bar(v)+`<h2 class="mid" style="font-size:46px">${RES[v.res]}</h2>${word('La palabra era',v.word)}${v.ans&&v.res!=='ok'?`<p class="mid">${esc(v.tn)} dijo “${esc(v.ans)}”.</p>`:''}${clues(v.list)}${v.H?`<details><summary>Corregir el resultado</summary><div class="res">${Object.entries({ok:'Acertó',pass:'Pasó',bad:'Falló'}).map(([r,t])=>`<button data-a="fix" data-r="${r}">${t}</button>`).join('')}</div></details>`:''}<div class="push"><button class="go" data-a="next" data-card="${v.card}">${v.over?'Ver el puntaje final':'Siguiente carta'}</button></div>`],
 end:v=>[`<div class="bar"><h2 style="flex:1">Terminó la partida</h2><button data-a="dlg">Sala</button></div><div class="score pop">${v.sc}</div><p class="mid">de ${TOTAL} puntos posibles</p><h2 class="mid">${v.sc===13?'Perfecto. Se leen la mente.':v.sc>=11?'Tremendo equipo':v.sc>=8?'Muy bien, están conectados':v.sc>=5?'Bien, pero hay revancha':'Esto pide revancha ya'}</h2>${crew(v)}<div class="push">${v.H?'<button class="go" data-a="start">Otra partida</button><button class="alt" data-a="lobby">Volver a la sala</button>':'<p class="mid">Quien creó la sala puede arrancar otra.</p>'}</div>`]};
-const dlg=()=>{const v=view,d=$('#dlg');if(!v){d.close();return}d.innerHTML=`<div><div class="bar"><h2 style="flex:1">Sala ${esc(v.code)}</h2><button data-a="close">Volver</button></div><div class="code">${qr()}<p>Para sumar a alguien o volver a entrar</p></div><button class="sec" data-a="share">Compartir el link</button>${crew(v,v.H)}${v.H&&['pick','write','compare','guess'].includes(v.f)?`<button class="sec" data-a="skip">Saltear el turno de ${esc(v.tn)}</button>`:''}${RULES.replace('id="rules"','')}<button class="alt" data-a="leave">${v.H?'Cerrar la sala para todos':'Salir de la partida'}</button></div>`};
+const dlg=()=>{const v=view,d=$('#dlg');if(!v){d.close();return}d.innerHTML=`<div><div class="bar"><h2 style="flex:1">Sala ${esc(v.code)}</h2><button data-a="close">Volver</button></div><div class="code">${qr()}<p>Para sumar a alguien o volver a entrar</p></div><button class="sec" data-a="share">Compartir el link</button>${crew(v,v.H)}${v.H&&['pick','write','compare','guess'].includes(v.f)?`<button class="sec" data-a="skip">Saltear el turno de ${esc(v.tn)}</button>`:''}${small(stat())}${RULES.replace('id="rules"','')}<button class="alt" data-a="leave">${v.H?'Cerrar la sala para todos':'Salir de la partida'}</button></div>`};
 let last='';
 const draw=()=>{const app=$('#app'),s=mode==='home'?'home':view?view.f:'wait';let [h,key]=V[s](view);
   document.body.className=mode==='room'&&view&&view.T&&!['lobby','end'].includes(s)?'guess':'';
