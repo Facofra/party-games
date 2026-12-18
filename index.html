@@ -87,7 +87,7 @@ dialog::backdrop{background:#2b1238b0}dialog>div{display:grid;gap:14px}
 <g transform="rotate(-5 58 184)"><rect x="10" y="162" width="96" height="42" rx="6" fill="#fff"/><text x="58" y="191">Hueso</text><path d="M18 196L98 170" stroke="#ff4f6d" stroke-width="6" stroke-linecap="round"/></g>
 <g transform="rotate(3 146 188)"><rect x="106" y="168" width="86" height="40" rx="6" fill="#fff"/><text x="149" y="196">Ladra</text></g>
 <g transform="rotate(5 340 186)"><rect x="292" y="165" width="96" height="42" rx="6" fill="#fff"/><text x="340" y="194">Hueso</text><path d="M300 199L380 173" stroke="#ff4f6d" stroke-width="6" stroke-linecap="round"/></g></g></svg></template>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js" integrity="sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
 <script>{
 /* ===== PALABRAS: separadas por coma. Se pueden agregar o sacar. ===== */
@@ -180,7 +180,7 @@ salto,carrera,baile,trencito,fila,turno,ensayo,zurdo,tortícolis,trámite,DNI,fo
 gato negro,trébol de cuatro hojas,invisible,infinito,cero,trece,círculo,espiral,rojo,celeste y blanco`.replace(/\n/g,'').split(',').map(w=>w.trim()).filter(Boolean);
 
 /* ===== Utilidades ===== */
-const TOTAL=13,MIN=3,MAX=10,PRE='pista-unica-ar-',CH='BCDFGJKLMNPRSTVXZ';
+const TOTAL=13,MIN=2,MAX=10,CH='BCDFGJKLMNPRSTVXZ';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).normalize('NFC').toLowerCase().replace(/ñ/g,'#').normalize('NFD').replace(/[^a-z0-9#]/g,'');
@@ -199,8 +199,8 @@ const PID=ses('pid')||Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b
 
 /* ===== Estado local ===== */
 let mode='home',code='',name=loc('name')||'',err='',view=null,online=false,tries=0;
-let peer=null,host=null,S=null;          // host: conexión al anfitrión (si soy invitado). S: partida (si soy anfitrión)
-const conns=new Map();                    // anfitrión: k -> {c,last,sent}
+let S=null;                               // S: la partida, solo en el celu anfitrión
+const conns=new Map();                    // anfitrión: k -> {cid,last,sent,q}
 
 /* ===== Reglas de la partida: corre solo en el celu anfitrión ===== */
 const P=k=>S.players.find(p=>p.k===k);
@@ -217,21 +217,20 @@ const deal=k=>{Object.assign(S,{phase:'pick',turn:k,five:draw5(),num:0,ban:[],cl
 const after=k=>{const a=S.players,i=a.findIndex(p=>p.k===k);for(let j=1;j<=a.length;j++){const p=a[(i+j)%a.length];if(p.on)return p.k}return a[(i+1)%a.length].k};
 const givers=()=>S.players.filter(p=>p.k!==S.turn);
 const secret=()=>S.five[S.num-1];
-const toCompare=()=>{const l=[];for(const p of givers())for(const t of S.clues[p.k]||[])l.push({k:p.k,n:p.name,t,x:false});
-  const c={};l.forEach(o=>{const q=canon(o.t);c[q]=(c[q]||0)+1});l.forEach(o=>o.x=c[canon(o.t)]>1);S.list=l;S.phase='compare'};
+const toCompare=()=>{const l=[];for(const p of givers())if(S.clues[p.k])l.push({k:p.k,n:p.name,t:S.clues[p.k],x:false});
+  const c={};l.forEach(o=>{const q=canon(o.t);c[q]=(c[q]||0)+1});l.forEach(o=>o.x=c[canon(o.t)]>1);S.list=l;S.phase=givers().length<2?'guess':'compare'};
 const allIn=()=>{if(S.phase==='write'&&givers().length&&givers().every(p=>S.clues[p.k]))toCompare()};
 const finish=r=>{S.results[S.card-1]=r;S.res=r;S.phase='result'};
-const remove=k=>{const p=P(k);if(!p||k===S.host)return;const next=S.turn===k?after(k):0;S.players=S.players.filter(q=>q.k!==k);const c=conns.get(k);if(c){conns.delete(k);setTimeout(()=>c.c.close(),300)}
+const remove=k=>{const p=P(k);if(!p||k===S.host)return;const next=S.turn===k?after(k):0;S.players=S.players.filter(q=>q.k!==k);const c=conns.get(k);if(c){conns.delete(k);tell(c.cid,{t:'no',why:'Saliste de la sala.'})}
   if(S.phase==='lobby'||S.phase==='end')return;if(next&&S.phase!=='result')deal(next);else{if(next)S.turn=next,S.gone=true;delete S.clues[k];allIn()}};
 const act=(k,m)=>{ // k: quién lo pide. Todo se valida acá.
   const p=P(k);if(!p||!m)return;const T=k===S.turn,H=k===S.host,f=S.phase;
   switch(m.a){
   case 'start':if(H&&(f==='lobby'||f==='end')&&S.players.length>=MIN)newGame();break;
   case 'lobby':if(H&&f==='end')S.phase='lobby';break;
-  case 'pick':if(T&&f==='pick'&&[1,2,3,4,5].includes(m.n)&&!S.ban.includes(m.n)){S.num=m.n;S.clues={};S.two=S.players.length<=3;S.phase='write'}break;
+  case 'pick':if(T&&f==='pick'&&[1,2,3,4,5].includes(m.n)&&!S.ban.includes(m.n)){S.num=m.n;S.clues={};S.phase='write'}break;
   case 'other':if(!T&&f==='write'&&m.n===S.num){S.ban.push(S.num);if(S.ban.length>4)S.ban=[];S.num=0;S.clues={};S.phase='pick'}break;
-  case 'clue':if(!T&&f==='write'&&Array.isArray(m.c)){const c=m.c.slice(0,S.two?2:1).map(x=>String(x).trim());
-    if(c.length===(S.two?2:1)&&!c.some(x=>badClue(x,secret()))&&new Set(c.map(canon)).size===c.length){S.clues[k]=c;allIn()}}break;
+  case 'clue':if(!T&&f==='write'){const c=String(m.c||'').trim();if(!badClue(c,secret())){S.clues[k]=c;allIn()}}break;
   case 'edit':if(!T&&f==='write')delete S.clues[k];break;
   case 'force':if(H&&f==='write'&&Object.keys(S.clues).length)toCompare();break;
   case 'x':if(!T&&f==='compare'&&S.list[m.i])S.list[m.i].x=!!m.x;break;
@@ -250,35 +249,51 @@ const viewFor=k=>{const T=k===S.turn,f=S.phase,t=tally(),tp=P(S.turn);
   const v={code:S.code,f,me:k,host:S.host,H:k===S.host,T,tn:tp?tp.name:'',card:S.card,tot:t.tot,sc:t.sc,
     ps:S.players.map(p=>({k:p.k,n:p.name,on:p.on,turn:f!=='lobby'&&f!=='end'&&p.k===S.turn,done:f==='write'&&!!S.clues[p.k]}))};
   if(f==='pick'){v.ban=S.ban;if(!T)v.five=S.five}
-  if(f==='write'){v.num=S.num;v.two=S.two;v.any=Object.keys(S.clues).length>0;if(!T){v.word=secret();v.mine=S.clues[k]||null}}
+  if(f==='write'){v.num=S.num;v.any=Object.keys(S.clues).length>0;if(!T){v.word=secret();v.mine=S.clues[k]||null}}
   if(f==='compare'&&!T){v.word=secret();v.list=S.list}
   if(f==='guess'){if(T){v.list=S.list.filter(o=>!o.x);v.lost=S.list.length-v.list.length}else{v.word=secret();v.list=S.list}}
   if(f==='judge'){v.ans=S.ans;if(!T)v.word=secret()}
   if(f==='result'){v.word=secret();v.ans=S.ans;v.res=S.res;v.list=S.list;v.over=S.card>=t.tot}
   return v};
-const tell=(c,m)=>{try{if(c.open)c.send(m)}catch{}};
 const push=()=>{loc('host',{S,at:Date.now()});
-  for(const p of S.players){if(p.k===S.host)continue;const c=conns.get(p.k);if(!c)continue;const v=viewFor(p.k),j=JSON.stringify(v);if(j!==c.sent){c.sent=j;tell(c.c,{t:'v',v})}}
+  for(const p of S.players){if(p.k===S.host)continue;const c=conns.get(p.k);if(!c)continue;const v=viewFor(p.k),j=JSON.stringify(v);if(j!==c.sent){c.sent=j;c.q=seq=Math.max(seq+1,Date.now());tell(c.cid,{t:'v',v,q:c.q})}}
   view=viewFor(S.host);draw()};
 
-/* ===== Conexión del anfitrión ===== */
-const OPT=window.PISTA_PEER||{}; // opciones extra para PeerJS, por si hace falta otro servidor
+/* ===== Conexión =====
+   Los celus no se conectan entre sí: mandan mensajes cifrados por servidores públicos gratuitos (MQTT sobre WebSocket).
+   Se usan varios a la vez, así alcanza con que ande uno. El anfitrión escucha en "/h" y cada invitado en su propio canal. */
+const SERVERS=window.PISTA_SERVERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+const uid=()=>hex(crypto.getRandomValues(new Uint8Array(8)));
+const CID=uid(),DEV=loc('dev')||uid();loc('dev',DEV);
+let net=null,seq=0,lastQ=0;
+const up=()=>net?net.links.filter(l=>l.ready).length:0;
+const shut=n=>{if(n){n.dead=true;n.links.forEach(l=>{try{l.end(true)}catch{}})}};
+const openNet=async(sub,got,ready)=>{shut(net);if(!window.mqtt)return;
+  const n=net={links:[],dead:false,seen:new Set(),line:Promise.resolve(),c:code};
+  const te=new TextEncoder(),raw=await crypto.subtle.importKey('raw',te.encode('party-games:'+code),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode('pista-unica'),iterations:50000},raw,512);
+  n.key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);n.base='party-games/'+hex(bits.slice(32,48));
+  if(n.dead)return;
+  n.links=SERVERS.map(u=>{const l=mqtt.connect(u,{clientId:'pg'+uid(),clean:true,keepalive:20,reconnectPeriod:3000,connectTimeout:9000,resubscribe:false,queueQoSZero:false});
+    l.on('connect',()=>l.subscribe(n.base+sub,e=>{if(e||n.dead)return;l.ready=true;ready();draw()}));
+    l.on('close',()=>{if(l.ready&&!n.dead){l.ready=false;draw()}});l.on('error',()=>{});
+    l.on('message',async(_,b)=>{try{b=new Uint8Array(b);const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},n.key,b.slice(12))));
+      if(n.dead||n.seen.has(o.i))return;n.seen.add(o.i);if(n.seen.size>2000)n.seen=new Set([...n.seen].slice(-500));got(String(o.f),o.m)}catch(e){if(e.name!=='OperationError')console.error(e)}});
+    return l})};
+const post=(to,m)=>{const n=net;if(!n||!n.key)return;const t=JSON.stringify({i:uid(),f:CID,m});
+  n.line=n.line.then(async()=>{const iv=crypto.getRandomValues(new Uint8Array(12)),e=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},n.key,new TextEncoder().encode(t))),b=new Uint8Array(12+e.length);b.set(iv);b.set(e,12);
+    n.links.forEach(l=>{if(l.ready&&l.connected)l.publish(n.base+to,mqtt.Buffer?mqtt.Buffer.from(b):b)})}).catch(()=>{})};
+const tell=(cid,m)=>post('/c/'+cid,m),ask=m=>post('/h',m);
+
+/* Anfitrión */
 const newCode=()=>Array.from({length:4},()=>CH[rnd(CH.length)]).join('');
-let wait=0;
-const serve=()=>{ // publica la sala en el servidor de PeerJS
-  if(!window.Peer)return;const me=peer=new Peer(PRE+S.code,OPT);
-  me.on('open',()=>{if(me!==peer)return;wait=0;online=true;draw()});
-  me.on('disconnected',()=>{if(me===peer){online=false;draw()}});
-  me.on('connection',c=>{let k=0;const stamp=()=>{const o=conns.get(k);if(o&&o.c===c)o.last=Date.now();return o&&o.c===c};
-    c.on('data',m=>{if(me!==peer||!m)return;
-      if(m.t==='hi'&&!k){const r=enter(String(m.pid||''),String(m.name||'').trim().slice(0,14));if(r.why){tell(c,{t:'no',why:r.why});setTimeout(()=>c.close(),500);return}
-        k=r.k;const old=conns.get(k);conns.set(k,{c,last:Date.now(),sent:''});old?.c.close();push();return}
-      if(!stamp())return;if(m.t==='ping')tell(c,{t:'pong'});if(m.t==='act')act(k,m.m)});
-    const gone=()=>{const o=conns.get(k);if(o&&o.c===c){conns.delete(k);const p=P(k);if(p){p.on=false;push()}}};
-    c.on('close',gone);c.on('error',gone)});
-  me.on('error',e=>{if(me!==peer)return;
-    if(e.type==='unavailable-id'&&S.players.length===1&&S.phase==='lobby'&&!S.kept){me.destroy();S.code=code=newCode();remember();serve();push();return}
-    online=false;draw()})};
+const serve=()=>{const at=Date.now();openNet('/h',(f,m)=>{if(!S||!m)return;
+    if(m.t==='claim'){if(f!==CID&&m.dev===DEV&&m.at>at){shut(net);net=S=null;conns.clear();ses('role',null);mode='home';view=null;err='Abriste tu sala en otra pestaña. Seguí desde ahí.';draw()}return}
+    if(m.t==='hi'){const z=enter(String(m.pid||''),String(m.name||'').trim().slice(0,14));if(z.why)return tell(f,{t:'no',why:z.why});conns.set(z.k,{cid:f,last:Date.now(),sent:'',q:0});push();return}
+    const e=[...conns].find(([,o])=>o.cid===f);if(!e)return tell(f,{t:'who'});const [k,o]=e;o.last=Date.now();
+    if(m.t==='ping'){tell(f,{t:'pong'});if(m.q!==o.q){o.sent='';push()}}
+    if(m.t==='act')act(k,m.m)},()=>ask({t:'claim',dev:DEV,at}))};
 const enter=(pid,nm)=>{if(!pid||!nm)return {why:'Poné tu nombre.'};
   let p=S.players.find(q=>q.pid===pid);
   if(!p){const same=S.players.find(q=>norm(q.name)===norm(nm));
@@ -286,36 +301,35 @@ const enter=(pid,nm)=>{if(!pid||!nm)return {why:'Poné tu nombre.'};
     if(same)p=same;else{if(S.players.length>=MAX)return {why:'La sala está llena.'};p={k:++S.seq,name:nm};S.players.push(p)}p.pid=pid}
   p.on=true;return {k:p.k}};
 const remember=()=>{ses('role',{role:S?'host':'join',code});history.replaceState(null,'','#'+code)};
-const create=()=>{code=newCode();S={code,host:1,seq:1,players:[{k:1,pid:PID,name,on:true}],phase:'lobby',game:0,card:0,results:[],turn:0,deck:[],own:[],five:[],num:0,ban:[],clues:{},list:[],two:false,gone:false,kept:false};
+const create=()=>{code=newCode();S={code,host:1,seq:1,players:[{k:1,pid:PID,name,on:true}],phase:'lobby',game:0,card:0,results:[],turn:0,deck:[],own:[],five:[],num:0,ban:[],clues:{},list:[],gone:false};
   mode='room';remember();serve();push()};
-const resume=()=>{S=loc('host').S;S.kept=true;code=S.code;S.players.forEach(p=>p.on=p.k===S.host);P(S.host).pid=PID;name=P(S.host).name;mode='room';remember();serve();push()};
+const resume=()=>{S=loc('host').S;conns.clear();code=S.code;S.players.forEach(p=>p.on=p.k===S.host);P(S.host).pid=PID;name=P(S.host).name;mode='room';remember();serve();push()};
 const saved=()=>{const h=loc('host');return h&&h.S&&Date.now()-h.at<432e5?h.S:null};
 
-/* ===== Conexión del invitado ===== */
-let lastMsg=0,startAt=0,att=0;
-const join=()=>{mode='room';view=null;tries=0;remember();dial();draw()};
-const dial=()=>{if(!window.Peer)return;att++;const my=att;online=false;startAt=Date.now();tries++;try{peer?.destroy()}catch{}
-  const me=peer=new Peer(OPT);me.on('open',()=>{if(my!==att)return;const c=host=me.connect(PRE+code,{reliable:true});
-    c.on('open',()=>{if(my!==att)return;lastMsg=Date.now();c.send({t:'hi',pid:PID,name})});
-    c.on('data',m=>{if(my!==att||!m)return;lastMsg=Date.now();
-      if(m.t==='no'){stop();mode='home';err=m.why;draw();return}
-      if(m.t==='v'){online=true;tries=0;if(!m.v.ps.some(p=>p.k===m.v.me))return;view=m.v;draw()}});
-    c.on('close',()=>{if(my===att){online=false;startAt=Date.now()-9000;draw()}})});
-  me.on('error',()=>{if(my===att){online=false;startAt=Math.min(startAt,Date.now()-9000);draw()}})};
-const stop=()=>{att++;try{peer?.destroy()}catch{}peer=host=null;online=false;ses('role',null)};
+/* Invitado */
+let lastMsg=0,startAt=0;
+const hi=()=>ask({t:'hi',pid:PID,name});
+const dial=()=>{startAt=Date.now();online=false;openNet('/c/'+CID,(f,m)=>{if(S||mode!=='room'||!m)return;lastMsg=Date.now();
+  if(m.t==='no'){stop();mode='home';view=null;err=m.why;$('#dlg').close();draw();return}
+  if(m.t==='who')hi();
+  if(m.t==='v'&&m.q>lastQ){lastQ=m.q;online=true;tries=0;view=m.v;draw()}
+  else if(m.t==='pong'&&view&&!online){online=true;draw()}},()=>{if(!S&&!online)hi()})};
+const join=()=>{mode='room';view=null;tries=0;lastQ=0;remember();dial();draw()};
+const stop=()=>{shut(net);net=null;online=false;ses('role',null)};
 
 /* Latido: detecta cortes y reconecta solo */
 let beat=Date.now();
-const tick=()=>{const now=Date.now(),slept=now-beat>7000;beat=now;if(mode!=='room')return;
-  if(S){if(slept)conns.forEach(o=>o.last=now);
-    let ch=false;conns.forEach((o,k)=>{if(now-o.last>11000){conns.delete(k);o.c.close();const p=P(k);if(p){p.on=false;ch=true}}});if(ch)push();
-    if(!online&&++wait%2===0&&window.Peer){if(!peer||peer.destroyed)serve();else if(peer.disconnected&&peer.id)try{peer.reconnect()}catch{}else if(wait>4){wait=0;peer.destroy();serve()}}
-  }else if(online){if(slept)lastMsg=Math.max(lastMsg,now-7000);if(now-lastMsg>11000){online=false;draw();dial()}else if(host?.open)tell(host,{t:'ping'})}
-  else if(now-startAt>12000)dial()};
+const tick=()=>{const now=Date.now(),gap=now-beat;beat=now;if(mode!=='room')return;
+  if(gap>15000&&!document.hidden){if(S){conns.forEach(o=>o.last=now);serve()}else dial();draw();return} // el celu estuvo dormido
+  if(S){if(gap>7000)conns.forEach(o=>o.last=now);
+    let ch=false;conns.forEach((o,k)=>{if(now-o.last>11000){conns.delete(k);const p=P(k);if(p){p.on=false;ch=true}}});if(ch)push();
+    if(!net)serve()
+  }else if(online){if(now-lastMsg>11000&&gap<7000){online=false;startAt=now;hi();draw()}else ask({t:'ping',q:lastQ})}
+  else{tries++;hi();if(!up()&&now-startAt>25000)dial();draw()}};
 setInterval(tick,2500);
 let lock=null;const awake=async()=>{try{if(mode==='room'&&!document.hidden&&(!lock||lock.released))lock=await navigator.wakeLock?.request('screen')}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();awake()}});
-const send=m=>{if(S)act(S.host,m);else if(online&&host)tell(host,{t:'act',m})};
+const send=m=>{if(S)act(S.host,m);else if(online)ask({t:'act',m})};
 
 /* ===== Dibujo ===== */
 const COL=[['#ff8a3d','#e36a20'],['#8fe0f0','#5bbfd6'],['#ff4f6d','#d42f50'],['#ffffff','#d9dcf5'],['#b58cff','#8f63e0'],['#ffa6c9','#e87fa9'],['#7fd87a','#57b553'],['#d9a066','#b57e46'],['#5f7bff','#3f58da'],['#ffe27a','#e3bd3c']];
@@ -324,7 +338,7 @@ const bug=k=>{const [a,b]=COL[(k-1)%COL.length],d=SH[(k-1)%SH.length],one=k%5===
   return `<svg viewBox="0 0 100 80" aria-hidden="true"><clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${a}"/><path d="M72 0H100V80H76Z" fill="${b}" clip-path="url(#${id})"/>${one?'<circle cx="48" cy="38" r="13" fill="#fff"/><circle cx="50" cy="40" r="6" fill="#2b1238"/>':'<circle cx="36" cy="38" r="9" fill="#fff"/><circle cx="62" cy="38" r="9" fill="#fff"/><circle cx="38" cy="39" r="4" fill="#2b1238"/><circle cx="64" cy="39" r="4" fill="#2b1238"/>'}<path d="M40 58q9 7 18 0" stroke="#2b1238" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`};
 const qr=()=>{if(!window.qrcode)return '';const q=qrcode(0,'M');q.addData(link());q.make();const n=q.getModuleCount();let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c} ${r}h1v1h-1z`;return `<svg viewBox="-2 -2 ${n+4} ${n+4}" role="img" aria-label="Código QR para entrar a la sala" shape-rendering="crispEdges"><path d="${d}" fill="#2b1238"/></svg>`};
 const crew=(v,kick)=>`<ul class="crew">${v.ps.map(p=>`<li class="${p.on?'':'off'}">${bug(p.k)}${esc(p.n)}${p.k===v.me?'<small>Sos vos</small>':p.on?'':'<small>Sin conexión</small>'}${kick&&p.k!==v.host?`<button data-a="kick" data-k="${p.k}" aria-label="Sacar a ${esc(p.n)}">Sacar</button>`:''}</li>`).join('')}</ul>`;
-const RULES=`<details id="rules"><summary>Cómo se juega</summary><ol><li>Es cooperativo: entre todos suman puntos con 13 cartas.</li><li>En cada carta, a uno le toca adivinar. Elige un número del 1 al 5 y los demás ven la palabra secreta.</li><li>Sin hablar, cada uno escribe una pista de una sola palabra. Si son 3, escriben dos cada uno.</li><li>Las pistas repetidas se anulan solas. Anulen también a mano las que sean casi iguales, como “bailar” y “baile”.</li><li>No valen la misma palabra, sus derivadas, traducciones ni palabras inventadas.</li><li>Quien adivina ve las pistas que quedaron y tiene un solo intento. También puede pasar.</li><li>Si acierta, suman 1 punto. Si pasa, no suman. Si falla, se juega una carta menos. Si era la última, pierden 1 punto.</li></ol></details>`;
+const RULES=`<details id="rules"><summary>Cómo se juega</summary><ol><li>Es cooperativo: entre todos suman puntos con 13 cartas.</li><li>En cada carta, a uno le toca adivinar. Elige un número del 1 al 5 y los demás ven la palabra secreta.</li><li>Sin hablar, cada uno escribe una pista de una sola palabra.</li><li>Las pistas repetidas se anulan solas. Anulen también a mano las que sean casi iguales, como “bailar” y “baile”.</li><li>No valen la misma palabra, sus derivadas, traducciones ni palabras inventadas.</li><li>Quien adivina ve las pistas que quedaron y tiene un solo intento. También puede pasar.</li><li>Si acierta, suman 1 punto. Si pasa, no suman. Si falla, se juega una carta menos. Si era la última, pierden 1 punto.</li></ol></details>`;
 const bar=v=>`<div class="bar"><span>Carta ${v.card} de ${v.tot} · ${v.sc} ${v.sc===1?'punto':'puntos'}</span><button data-a="dlg">Sala</button></div><div class="track" aria-hidden="true">${Array.from({length:v.tot},(_,i)=>`<i class="${i<v.card?'ok':''}"></i>`).join('')}</div>`;
 const names=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a.at(-1);
 const missing=v=>names(v.ps.filter(p=>!p.turn&&!p.done).map(p=>esc(p.n)));
@@ -340,20 +354,20 @@ home:()=>{const h=location.hash.slice(1).toUpperCase(),inv=/^[A-Z]{4}$/.test(h)?
 <p class="err" role="alert">${esc(err)}</p>
 ${inv?`<button class="go" name="go" value="inv">Entrar a la sala ${inv}</button>`:`<button class="go" name="go" value="new">Crear una sala</button>
 <div class="row"><div><label for="room">O entrá a una con su código</label><input id="room" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="4 letras"></div><button class="sec" style="min-height:56px" name="go" value="join">Entrar</button></div>`}</form>
-${inv?'<button class="alt" data-a="nohash">Crear otra sala o usar otro código</button>':''}${RULES}`,'home'+inv+err+(old?old.code:'')]},
-wait:()=>[`<h2>Conectando con la sala ${esc(code)}</h2><p>Puede tardar unos segundos.</p>${tries>1?`<div class="word" style="text-align:left"><p>No la encuentro todavía. Sigo probando. Mientras tanto, revisen:</p><ol style="margin-top:8px"><li>Que el código sea ${esc(code)}.</li><li>Que quien creó la sala tenga el juego abierto en pantalla.</li><li>Que este celu esté en el mismo wifi que el resto.</li></ol></div>`:''}<div class="push"><button class="alt" data-a="home">Cancelar</button></div>`],
+${inv?'<button class="alt" data-a="nohash">Crear otra sala o usar otro código</button>':''}${RULES}<p class="mid" style="font-size:14px">Versión 2</p>`,'home'+inv+err+(old?old.code:'')]},
+wait:()=>[`<h2>Conectando con la sala ${esc(code)}</h2><p>${up()?'Este celu ya está conectado. Falta que responda la sala.':'Buscando el servidor…'}</p>${tries>3?`<div class="word" style="text-align:left">${up()?`<p>La sala no responde todavía. Sigo probando. Revisen:</p><ol style="margin-top:8px"><li>Que el código sea ${esc(code)}.</li><li>Que quien creó la sala tenga el juego abierto en pantalla.</li><li>Que todos hayan recargado la página: tiene que decir “Versión 2” en el inicio.</li></ol>`:'<p>Este celu no llega al servidor. Revisá internet, o probá cambiando entre wifi y datos.</p>'}</div>`:''}<div class="push"><button class="alt" data-a="home">Cancelar</button></div>`],
 lobby:v=>{const need=MIN-v.ps.length;return [`<div class="bar"><h2 style="flex:1">${v.H?'Tu sala':'Ya estás adentro'}</h2><button data-a="leave">${v.H?'Cerrar':'Salir'}</button></div>
 <div class="code"><p>Código de la sala</p><b>${esc(v.code)}</b>${v.H?qr()+'<p>Escaneen con la cámara o entren con el link</p>':''}</div>
 <button class="sec" data-a="share">Compartir el link</button>
 ${live('crew',crew(v,v.H))}
 ${v.H?`<details id="own-box"><summary>Sumar palabras de la familia</summary><label for="own">Separadas por coma</label><textarea id="own" placeholder="La quinta, tío Beto, el Falcon">${esc(loc('own')||'')}</textarea><p style="margin-top:8px">Se mezclan con las demás, una por carta. Quedan guardadas solo en este celu.</p></details>`:''}
-<div class="push">${live('go',v.H?`<button class="go" data-a="start" ${need>0?'disabled':''}>${need>0?`Faltan ${need} para empezar`:`Empezar con ${v.ps.length} jugadores`}</button><p class="mid">No cierres esta pantalla: tu celu coordina la partida.</p>`:`<p class="mid">Esperando que ${esc(v.ps.find(p=>p.k===v.host)?.n||'')} empiece la partida.</p>`)}</div>`,'lobby'+v.code+v.H]},
+<div class="push">${live('go',v.H?`<button class="go" data-a="start" ${need>0?'disabled':''}>${need>0?need===1?'Falta 1 para empezar':`Faltan ${need} para empezar`:`Empezar con ${v.ps.length} jugadores`}</button><p class="mid">No cierres esta pantalla: tu celu coordina la partida.</p>`:`<p class="mid">Esperando que ${esc(v.ps.find(p=>p.k===v.host)?.n||'')} empiece la partida.</p>`)}</div>`,'lobby'+v.code+v.H]},
 pick:v=>v.T?[bar(v)+`<h2>Te toca adivinar</h2><p>Elegí un número. Los demás van a ver la palabra secreta.</p><div class="five">${[1,2,3,4,5].map(i=>`<button data-a="pick" data-n="${i}" ${v.ban.includes(i)?'disabled':''}>${i}</button>`).join('')}</div>${v.ban.length?'<p>No conocían esa palabra. Elegí otro número.</p>':''}`]
  :[bar(v)+`<h2>Adivina ${esc(v.tn)}</h2><p>Está eligiendo un número. Que no te vea la pantalla.</p><ul class="list">${v.five.map((w,i)=>`<li class="${v.ban.includes(i+1)?'ban':''}"><b>${i+1}</b><div>${esc(w)}</div></li>`).join('')}</ul>`],
 write:v=>{const force=v.H&&v.any?`<button class="sec" data-a="force">Seguir sin esperar</button>`:'';
  if(v.T)return [bar(v)+`<h2>Elegiste el ${v.num}</h2><p>Los demás están escribiendo sus pistas.</p>${crew({...v,ps:v.ps.filter(p=>!p.turn&&p.done)},false)}<p>Falta ${missing(v)}.</p><div class="push">${force}</div>`];
- if(v.mine)return [bar(v)+word('La palabra secreta es',v.word)+`<div class="word"><p>${v.two?'Tus pistas':'Tu pista'}</p><p class="big">${v.mine.map(esc).join('<br>')}</p></div><p class="mid">Falta ${missing(v)}.</p><div class="push">${force}<button class="alt" data-a="edit">Cambiar mi pista</button></div>`];
- return [bar(v)+word('La palabra secreta es',v.word)+`<form id="f-clue">${(v.two?[0,1]:[0]).map(i=>`<div><label for="c${i}">${v.two?`Tu pista ${i+1}`:'Tu pista, en una sola palabra'}</label><input id="c${i}" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done"></div>`).join('')}<p class="err" id="e-clue" role="alert"></p><button class="go">Mandar</button></form>${live('miss',`<p class="mid">Falta ${missing(v)}.</p>`)}<div class="push">${live('force',force)}<button class="alt" data-a="other" data-n="${v.num}">No la conocemos, que elija otra</button></div>`,'write'+v.card+v.num+v.word+v.two]},
+ if(v.mine)return [bar(v)+word('La palabra secreta es',v.word)+`<div class="word"><p>Tu pista</p><p class="big">${esc(v.mine)}</p></div><p class="mid">Falta ${missing(v)}.</p><div class="push">${force}<button class="alt" data-a="edit">Cambiar mi pista</button></div>`];
+ return [bar(v)+word('La palabra secreta es',v.word)+`<form id="f-clue"><div><label for="c0">Tu pista, en una sola palabra</label><input id="c0" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done"></div><p class="err" id="e-clue" role="alert"></p><button class="go">Mandar</button></form>${live('miss',`<p class="mid">Falta ${missing(v)}.</p>`)}<div class="push">${live('force',force)}<button class="alt" data-a="other" data-n="${v.num}">No la conocemos, que elija otra</button></div>`,'write'+v.card+v.num+v.word]},
 compare:v=>v.T?[bar(v)+`<h2>Ya casi</h2><p>Los demás están revisando las pistas repetidas.</p>`]
  :[bar(v)+`<h2>Revisen las pistas</h2><p>La palabra es <b>${esc(v.word)}</b>. Las iguales ya están anuladas. Anulen también las casi iguales y las que no valen.</p>${clues(v.list,true)}<div class="push"><button class="go" data-a="show">Mostrárselas a ${esc(v.tn)}</button></div>`],
 guess:v=>v.T?[bar(v)+`<h2>¿Qué palabra es?</h2>${v.list.length?`<ul class="signs">${v.list.map(o=>`<li>${bug(o.k)}<p>${esc(o.t)}<small>${esc(o.n)}</small></p></li>`).join('')}</ul>`:'<p>Se anularon todas las pistas. Podés arriesgar o pasar.</p>'}${v.lost&&v.list.length?`<p>${v.lost===1?'Se anuló 1 pista.':`Se anularon ${v.lost} pistas.`}</p>`:''}<form id="f-ans"><div><label for="ans">Tu respuesta. Tenés un solo intento</label><input id="ans" maxlength="40" autocomplete="off" spellcheck="false" enterkeyhint="done"></div><button class="go">Responder</button></form><button class="alt" data-a="pass">Paso</button>`,'guess'+v.card]
@@ -366,15 +380,16 @@ const dlg=()=>{const v=view,d=$('#dlg');if(!v){d.close();return}d.innerHTML=`<di
 let last='';
 const draw=()=>{const app=$('#app'),s=mode==='home'?'home':view?view.f:'wait';let [h,key]=V[s](view);
   document.body.className=mode==='room'&&view&&view.T&&!['lobby','end'].includes(s)?'guess':'';
-  $('#net').textContent=!window.Peer?'No se pudo cargar la parte de conexión. Revisá internet y recargá la página.':mode==='room'&&view&&!online?(S?(conns.size?'Sin conexión con el servidor de salas. Pueden seguir jugando, pero nadie nuevo puede entrar.':'Conectando la sala…'):'Se cortó la conexión. Reconectando…'):'';
+  $('#net').textContent=!window.mqtt?'No se pudo cargar la parte de conexión. Revisá internet y recargá la página.':mode==='room'&&view?(S?(up()?'':'Conectando la sala…'):online?'':'Se cortó la conexión. Reconectando…'):'';
   const id=s+'|'+(key||h.replace(/b\d+-\d+/g,''));
   if(id===last){const t=document.createElement('template');t.innerHTML=h;app.querySelectorAll('[data-live]').forEach(e=>{const n=t.content.querySelector(`[data-live="${e.dataset.live}"]`);if(n&&n.innerHTML.replace(/b\d+-\d+/g,'')!==e.innerHTML.replace(/b\d+-\d+/g,''))e.innerHTML=n.innerHTML})}
   else{const was=last.split('|')[0],keep=was===s?scrollY:0;app.innerHTML=h;scrollTo(0,keep);last=id}
   if($('#dlg').open)dlg()};
 
 /* ===== Toques ===== */
-const leave=()=>{$('#dlg').close();if(S){S.players.forEach(p=>{const c=conns.get(p.k);if(c)tell(c.c,{t:'no',why:'Se cerró la sala.'})});loc('host',null);const p=peer;S=null;conns.clear();setTimeout(()=>p?.destroy(),500);peer=null;ses('role',null)}
-  else{tell(host,{t:'act',m:{a:'bye'}});const p=peer;peer=null;setTimeout(()=>p?.destroy(),400);stop()}
+const leave=()=>{$('#dlg').close();if(S){S.players.forEach(p=>{const c=conns.get(p.k);if(c)tell(c.cid,{t:'no',why:'Se cerró la sala.'})});loc('host',null);S=null;conns.clear()}
+  else ask({t:'act',m:{a:'bye'}});
+  const n=net;net=null;online=false;ses('role',null);setTimeout(()=>shut(n),1000);
   history.replaceState(null,'',location.href.split('#')[0]);mode='home';view=null;err='';draw()};
 const share=async b=>{const u=link();try{if(navigator.share){await navigator.share({title:'Pista única',text:`Entrá a jugar a Pista única. Sala ${code}`,url:u});return}await navigator.clipboard.writeText(u);b.textContent='Link copiado'}catch(e){if(e.name!=='AbortError')b.textContent=u}};
 const tap=e=>{const b=e.target.closest('[data-a]');if(!b)return;const d=b.dataset;awake();
@@ -396,7 +411,7 @@ $('#app').addEventListener('submit',e=>{e.preventDefault();awake();const id=e.ta
     if(!norm(name))err='Poné tu nombre.';else if(go!=='new'&&!/^[A-Z]{4}$/.test(r))err='El código tiene 4 letras.';
     else{err='';loc('name',name);if(go==='new')create();else{code=r;join()}return}
     const rv=$('#room')?.value||'';draw();if($('#room'))$('#room').value=rv}
-  if(id==='f-clue'){const c=[0,1].map(i=>$('#c'+i)).filter(Boolean).map(i=>i.value.trim());let m=c.map(x=>badClue(x,view.word)).find(Boolean)||'';if(!m&&c[1]&&canon(c[0])===canon(c[1]))m='Tus dos pistas tienen que ser distintas.';$('#e-clue').textContent=m;if(!m)send({a:'clue',c})}
+  if(id==='f-clue'){const c=$('#c0').value.trim(),m=badClue(c,view.word);$('#e-clue').textContent=m;if(!m)send({a:'clue',c})}
   if(id==='f-ans'&&norm($('#ans').value))send({a:'ans',t:$('#ans').value})});
 addEventListener('hashchange',()=>{if(mode==='home')draw()});
 
