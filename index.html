@@ -58,6 +58,7 @@ ol{margin:0;padding:0 0 0 22px}ol li{margin-bottom:7px}
 .list b{font:400 22px var(--d);background:var(--blue);color:#fff;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none}
 .list .ban{opacity:.45;text-decoration:line-through}
 .list div{flex:1;line-height:1.2}.list small{display:block;font-size:14px;font-weight:600}
+.solo li{min-height:74px;font-size:27px;line-height:1.15}.solo b{width:46px;height:46px;font-size:28px}
 .list button{background:var(--soft);font-size:16px;font-weight:800;padding:0 14px;flex:none}
 .list .x div span{text-decoration:line-through;text-decoration-color:var(--pink);text-decoration-thickness:5px}.list .x button{background:var(--pink)}
 .signs{display:grid;gap:4px;list-style:none;margin:0;padding:0}
@@ -205,12 +206,16 @@ const conns=new Map();                    // anfitrión: k -> {cid,last,sent,q}
 /* ===== Reglas de la partida: corre solo en el celu anfitrión ===== */
 const P=k=>S.players.find(p=>p.k===k);
 const tally=()=>{let tot=TOTAL,sc=0;S.results.forEach((r,i)=>{if(r==='ok')sc++;if(r==='bad'){if(i+1>=tot)sc=Math.max(0,sc-1);else tot--}});return {tot,sc}};
-const draw5=()=>{const out=[];
-  if(S.own.length)out.push(S.own.pop());
-  while(out.length<5){if(!S.deck.length){loc('used',[]);S.deck=mix(W)}const w=S.deck.pop();if(!out.includes(w))out.push(w)}
+// Las palabras ya usadas se recuerdan en este celu, para no repetir hasta gastar casi toda la lista.
+const freshDeck=()=>{const used=new Set(loc('used')||[]);let d=W.filter(w=>!used.has(w));if(d.length<100){loc('used',[]);d=W}return mix(d)};
+const five=(o,own)=>{const out=own?[own]:[];
+  while(out.length<5){if(!o.deck.length){loc('used',[]);o.deck=mix(W)}const w=o.deck.pop();if(!out.includes(w))out.push(w)}
   loc('used',[...(loc('used')||[]),...out].slice(-W.length));return mix(out)};
-const newGame=()=>{const used=new Set(loc('used')||[]);let d=W.filter(w=>!used.has(w));if(d.length<100){loc('used',[]);d=W}
-  S.deck=mix(d);S.own=mix((loc('own')||'').split(/[,\n]/).map(x=>x.trim().slice(0,40)).filter(Boolean)).slice(0,TOTAL);
+// Palabras de la familia: cada una sale una vez, en cartas al azar. Cuando ya salieron todas, descansan una partida.
+const ownList=()=>[...new Set((loc('own')||'').split(/[,\n]/).map(x=>x.trim().slice(0,40)).filter(Boolean))];
+const ownTake=n=>{const all=ownList(),u=new Set(loc('ownused')||[]),l=mix(all.filter(w=>!u.has(w))).slice(0,n);loc('ownused',l.length?[...u,...l]:[]);return l};
+const draw5=()=>{const w=S.own[S.card];delete S.own[S.card];return five(S,w)};
+const newGame=()=>{S.deck=freshDeck();S.own={};const at=mix(Array.from({length:TOTAL},(_,i)=>i+1));ownTake(TOTAL).forEach((w,i)=>S.own[at[i]]=w);
   S.game++;S.results=[];S.card=0;S.over=false;newCard(S.players[(S.game-1)%S.players.length].k)};
 const newCard=k=>{S.card++;deal(k)};
 const deal=k=>{Object.assign(S,{phase:'pick',turn:k,five:draw5(),num:0,ban:[],clues:{},list:[],ans:'',res:''})};
@@ -263,7 +268,7 @@ const push=()=>{loc('host',{S,at:Date.now()});
    Los celus no se conectan entre sí: mandan mensajes cifrados por servidores públicos gratuitos (MQTT sobre WebSocket).
    Se usan varios a la vez, así alcanza con que ande uno. El anfitrión escucha en "/h" y cada invitado en su propio canal. */
 const SERVERS=window.PISTA_SERVERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt','wss://public:public@public.cloud.shiftr.io:443','wss://test.mosquitto.org:8081/mqtt'];
-const VER=3;
+const VER=4;
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const uid=()=>hex(crypto.getRandomValues(new Uint8Array(8)));
 const CID=uid(),DEV=loc('dev')||uid();loc('dev',DEV);
@@ -305,7 +310,7 @@ const enter=(pid,nm)=>{if(!pid||!nm)return {why:'Poné tu nombre.'};
     if(same)p=same;else{if(S.players.length>=MAX)return {why:'La sala está llena.'};p={k:++S.seq,name:nm};S.players.push(p)}p.pid=pid}
   p.on=true;return {k:p.k}};
 const remember=()=>{ses('role',{role:S?'host':'join',code});history.replaceState(null,'','#'+code)};
-const create=()=>{code=newCode();S={code,host:1,seq:1,players:[{k:1,pid:PID,name,on:true}],phase:'lobby',game:0,card:0,results:[],turn:0,deck:[],own:[],five:[],num:0,ban:[],clues:{},list:[],gone:false};
+const create=()=>{code=newCode();S={code,host:1,seq:1,players:[{k:1,pid:PID,name,on:true}],phase:'lobby',game:0,card:0,results:[],turn:0,deck:[],own:{},five:[],num:0,ban:[],clues:{},list:[],gone:false};
   mode='room';remember();serve();push()};
 const resume=()=>{S=loc('host').S;conns.clear();code=S.code;S.players.forEach(p=>p.on=p.k===S.host);P(S.host).pid=PID;name=P(S.host).name;mode='room';remember();serve();push()};
 const saved=()=>{const h=loc('host');return h&&h.S&&Date.now()-h.at<432e5?h.S:null};
@@ -331,7 +336,12 @@ const tick=()=>{const now=Date.now(),gap=now-beat;beat=now;if(mode!=='room')retu
   }else if(online){if(now-lastMsg>11000&&gap<7000){online=false;startAt=now;hi();draw()}else ask({t:'ping',q:lastQ})}
   else{tries++;hi();if(!up()&&now-startAt>25000)dial();draw()}};
 setInterval(tick,2500);
-let lock=null;const awake=async()=>{try{if(mode==='room'&&!document.hidden&&(!lock||lock.released))lock=await navigator.wakeLock?.request('screen')}catch{}};
+
+/* ===== Modo un solo celu: solo muestra listas de 5 palabras ===== */
+let solo=null;
+const soloGo=d=>{if(!solo)solo={deck:freshDeck(),past:[],i:-1};solo.i=Math.max(0,solo.i+d);if(!solo.past[solo.i])solo.past[solo.i]=five(solo,rnd(4)?null:ownTake(1)[0]);mode='solo';ses('role',{role:'solo',solo});draw()};
+
+let lock=null;const awake=async()=>{try{if(mode!=='home'&&!document.hidden&&(!lock||lock.released))lock=await navigator.wakeLock?.request('screen')}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();awake()}});
 const send=m=>{if(S)act(S.host,m);else if(online)ask({t:'act',m})};
 
@@ -342,7 +352,7 @@ const bug=k=>{const [a,b]=COL[(k-1)%COL.length],d=SH[(k-1)%SH.length],one=k%5===
   return `<svg viewBox="0 0 100 80" aria-hidden="true"><clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${a}"/><path d="M72 0H100V80H76Z" fill="${b}" clip-path="url(#${id})"/>${one?'<circle cx="48" cy="38" r="13" fill="#fff"/><circle cx="50" cy="40" r="6" fill="#2b1238"/>':'<circle cx="36" cy="38" r="9" fill="#fff"/><circle cx="62" cy="38" r="9" fill="#fff"/><circle cx="38" cy="39" r="4" fill="#2b1238"/><circle cx="64" cy="39" r="4" fill="#2b1238"/>'}<path d="M40 58q9 7 18 0" stroke="#2b1238" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`};
 const qr=()=>{if(!window.qrcode)return '';const q=qrcode(0,'M');q.addData(link());q.make();const n=q.getModuleCount();let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c} ${r}h1v1h-1z`;return `<svg viewBox="-2 -2 ${n+4} ${n+4}" role="img" aria-label="Código QR para entrar a la sala" shape-rendering="crispEdges"><path d="${d}" fill="#2b1238"/></svg>`};
 const crew=(v,kick)=>`<ul class="crew">${v.ps.map(p=>`<li class="${p.on?'':'off'}">${bug(p.k)}${esc(p.n)}${p.k===v.me?'<small>Sos vos</small>':p.on?'':'<small>Sin conexión</small>'}${kick&&p.k!==v.host?`<button data-a="kick" data-k="${p.k}" aria-label="Sacar a ${esc(p.n)}">Sacar</button>`:''}</li>`).join('')}</ul>`;
-const RULES=`<details id="rules"><summary>Cómo se juega</summary><ol><li>Es cooperativo: entre todos suman puntos con 13 cartas.</li><li>En cada carta, a uno le toca adivinar. Elige un número del 1 al 5 y los demás ven la palabra secreta.</li><li>Sin hablar, cada uno escribe una pista de una sola palabra.</li><li>Las pistas repetidas se anulan solas. Anulen también a mano las que sean casi iguales, como “bailar” y “baile”.</li><li>No valen la misma palabra, sus derivadas, traducciones ni palabras inventadas.</li><li>Quien adivina ve las pistas que quedaron y tiene un solo intento. También puede pasar.</li><li>Si acierta, suman 1 punto. Si pasa, no suman. Si falla, se juega una carta menos. Si era la última, pierden 1 punto.</li></ol></details>`;
+const RULES=`<details id="rules"><summary>Cómo se juega</summary><ol><li>Es cooperativo: entre todos suman puntos con 13 cartas.</li><li>En cada carta, a uno le toca adivinar. Elige un número del 1 al 5 y los demás ven la palabra secreta.</li><li>Sin hablar, cada uno escribe una pista de una sola palabra.</li><li>Las pistas repetidas se anulan solas. Anulen también a mano las que sean casi iguales, como “bailar” y “baile”.</li><li>No valen la misma palabra, sus derivadas, traducciones ni palabras inventadas.</li><li>Quien adivina ve las pistas que quedaron y tiene un solo intento. También puede pasar.</li><li>Si acierta, suman 1 punto. Si pasa, no suman. Si falla, se juega una carta menos. Si era la última, pierden 1 punto.</li></ol><p><b>Con un solo celu:</b> muestra solo las 5 palabras. Las pistas las escriben en papel y los puntos los llevan ustedes.</p></details>`;
 const bar=v=>`<div class="bar"><span>Carta ${v.card} de ${v.tot} · ${v.sc} ${v.sc===1?'punto':'puntos'}</span><button data-a="dlg">Sala</button></div><div class="track" aria-hidden="true">${Array.from({length:v.tot},(_,i)=>`<i class="${i<v.card?'ok':''}"></i>`).join('')}</div>`;
 const names=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a.at(-1);
 const missing=v=>names(v.ps.filter(p=>!p.turn&&!p.done).map(p=>esc(p.n)));
@@ -358,13 +368,15 @@ home:()=>{const h=location.hash.slice(1).toUpperCase(),inv=/^[A-Z]{4}$/.test(h)?
 <p class="err" role="alert">${esc(err)}</p>
 ${inv?`<button class="go" name="go" value="inv">Entrar a la sala ${inv}</button>`:`<button class="go" name="go" value="new">Crear una sala</button>
 <div class="row"><div><label for="room">O entrá a una con su código</label><input id="room" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="4 letras"></div><button class="sec" style="min-height:56px" name="go" value="join">Entrar</button></div>`}</form>
+${inv?'':'<button class="sec" data-a="solo">Jugar con un solo celu</button>'}
 ${inv?'<button class="alt" data-a="nohash">Crear otra sala o usar otro código</button>':''}${RULES}${small('Versión '+VER)}`,'home'+inv+err+(old?old.code:'')]},
+solo:()=>[`<div class="bar"><h2 style="flex:1">Lista ${solo.i+1}</h2><button data-a="solo-out">Salir</button></div><p>Que no la vea quien adivina.</p><ul class="list solo">${solo.past[solo.i].map((w,i)=>`<li><b>${i+1}</b><div>${esc(w)}</div></li>`).join('')}</ul><div class="push"><button class="go" data-a="solo">Continuar</button>${solo.i?'<button class="alt" data-a="solo-back">Volver a la lista anterior</button>':''}</div>`],
 wait:()=>[`<h2>Conectando con la sala ${esc(code)}</h2><p>${up()?'Este celu ya está conectado. Falta que responda la sala.':'Buscando el servidor…'}</p>${tries>3?`<div class="word" style="text-align:left">${up()?`<p>La sala no responde todavía. Sigo probando. Revisen:</p><ol style="margin-top:8px"><li>Que el código sea ${esc(code)}.</li><li>Que quien creó la sala tenga el juego abierto en pantalla.</li><li>Que los dos tengan algún número de servidor en común, abajo de todo.</li><li>Que hayan recargado la página: todos tienen que tener la versión ${VER}.</li></ol>`:'<p>Este celu no llega al servidor. Revisá internet, o probá cambiando entre wifi y datos.</p>'}</div>`:''}<div class="push"><button class="alt" data-a="home">Cancelar</button>${small(stat())}</div>`],
 lobby:v=>{const need=MIN-v.ps.length;return [`<div class="bar"><h2 style="flex:1">${v.H?'Tu sala':'Ya estás adentro'}</h2><button data-a="leave">${v.H?'Cerrar':'Salir'}</button></div>
 <div class="code"><p>Código de la sala</p><b>${esc(v.code)}</b>${v.H?qr()+'<p>Escaneen con la cámara o entren con el link</p>':''}</div>
 <button class="sec" data-a="share">Compartir el link</button>
 ${live('crew',crew(v,v.H))}
-${v.H?`<details id="own-box"><summary>Sumar palabras de la familia</summary><label for="own">Separadas por coma</label><textarea id="own" placeholder="La quinta, tío Beto, el Falcon">${esc(loc('own')||'')}</textarea><p style="margin-top:8px">Se mezclan con las demás, una por carta. Quedan guardadas solo en este celu.</p></details>`:''}
+${v.H?`<details id="own-box"><summary>Sumar palabras de la familia</summary><label for="own">Separadas por coma</label><textarea id="own" placeholder="La quinta, tío Beto, el Falcon">${esc(loc('own')||'')}</textarea><p style="margin-top:8px">Aparecen mezcladas, en cartas al azar. Quedan guardadas solo en este celu.</p></details>`:''}
 <div class="push">${live('st',small(stat()))}${live('go',v.H?`<button class="go" data-a="start" ${need>0?'disabled':''}>${need>0?need===1?'Falta 1 para empezar':`Faltan ${need} para empezar`:`Empezar con ${v.ps.length} jugadores`}</button><p class="mid">No cierres esta pantalla: tu celu coordina la partida.</p>`:`<p class="mid">Esperando que ${esc(v.ps.find(p=>p.k===v.host)?.n||'')} empiece la partida.</p>`)}</div>`,'lobby'+v.code+v.H]},
 pick:v=>v.T?[bar(v)+`<h2>Te toca adivinar</h2><p>Elegí un número. Los demás van a ver la palabra secreta.</p><div class="five">${[1,2,3,4,5].map(i=>`<button data-a="pick" data-n="${i}" ${v.ban.includes(i)?'disabled':''}>${i}</button>`).join('')}</div>${v.ban.length?'<p>No conocían esa palabra. Elegí otro número.</p>':''}`]
  :[bar(v)+`<h2>Adivina ${esc(v.tn)}</h2><p>Está eligiendo un número. Que no te vea la pantalla.</p><ul class="list">${v.five.map((w,i)=>`<li class="${v.ban.includes(i+1)?'ban':''}"><b>${i+1}</b><div>${esc(w)}</div></li>`).join('')}</ul>`],
@@ -382,7 +394,7 @@ result:v=>[bar(v)+`<h2 class="mid" style="font-size:46px">${RES[v.res]}</h2>${wo
 end:v=>[`<div class="bar"><h2 style="flex:1">Terminó la partida</h2><button data-a="dlg">Sala</button></div><div class="score pop">${v.sc}</div><p class="mid">de ${TOTAL} puntos posibles</p><h2 class="mid">${v.sc===13?'Perfecto. Se leen la mente.':v.sc>=11?'Tremendo equipo':v.sc>=8?'Muy bien, están conectados':v.sc>=5?'Bien, pero hay revancha':'Esto pide revancha ya'}</h2>${crew(v)}<div class="push">${v.H?'<button class="go" data-a="start">Otra partida</button><button class="alt" data-a="lobby">Volver a la sala</button>':'<p class="mid">Quien creó la sala puede arrancar otra.</p>'}</div>`]};
 const dlg=()=>{const v=view,d=$('#dlg');if(!v){d.close();return}d.innerHTML=`<div><div class="bar"><h2 style="flex:1">Sala ${esc(v.code)}</h2><button data-a="close">Volver</button></div><div class="code">${qr()}<p>Para sumar a alguien o volver a entrar</p></div><button class="sec" data-a="share">Compartir el link</button>${crew(v,v.H)}${v.H&&['pick','write','compare','guess'].includes(v.f)?`<button class="sec" data-a="skip">Saltear el turno de ${esc(v.tn)}</button>`:''}${small(stat())}${RULES.replace('id="rules"','')}<button class="alt" data-a="leave">${v.H?'Cerrar la sala para todos':'Salir de la partida'}</button></div>`};
 let last='';
-const draw=()=>{const app=$('#app'),s=mode==='home'?'home':view?view.f:'wait';let [h,key]=V[s](view);
+const draw=()=>{const app=$('#app'),s=mode!=='room'?mode:view?view.f:'wait';let [h,key]=V[s](view);
   document.body.className=mode==='room'&&view&&view.T&&!['lobby','end'].includes(s)?'guess':'';
   $('#net').textContent=!window.mqtt?'No se pudo cargar la parte de conexión. Revisá internet y recargá la página.':mode==='room'&&view?(S?(up()?'':'Conectando la sala…'):online?'':'Se cortó la conexión. Reconectando…'):'';
   const id=s+'|'+(key||h.replace(/b\d+-\d+/g,''));
@@ -401,6 +413,9 @@ const tap=e=>{const b=e.target.closest('[data-a]');if(!b)return;const d=b.datase
   case 'resume':err='';resume();break;
   case 'nohash':history.replaceState(null,'',location.href.split('#')[0]);err='';draw();break;
   case 'home':stop();mode='home';err='';draw();break;
+  case 'solo':soloGo(1);break;
+  case 'solo-back':soloGo(-1);break;
+  case 'solo-out':solo=null;mode='home';ses('role',null);draw();break;
   case 'dlg':dlg();$('#dlg').showModal();break;
   case 'close':$('#dlg').close();break;
   case 'leave':if(d.sure)leave();else{d.sure=1;b.textContent='¿Seguro? Tocá de nuevo'}break;
@@ -409,7 +424,7 @@ const tap=e=>{const b=e.target.closest('[data-a]');if(!b)return;const d=b.datase
   case 'skip':$('#dlg').close();send({a:'skip'});break;
   default:send({a:d.a,n:+d.n,i:+d.i,x:d.x==='1',ok:d.ok==='1',r:d.r,card:+d.card})}};
 $('#app').addEventListener('click',tap);$('#dlg').addEventListener('click',tap);
-$('#app').addEventListener('input',e=>{if(e.target.id==='own')loc('own',e.target.value);if(e.target.id==='name')name=e.target.value});
+$('#app').addEventListener('input',e=>{if(e.target.id==='own'){loc('own',e.target.value);loc('ownused',[])};if(e.target.id==='name')name=e.target.value});
 $('#app').addEventListener('submit',e=>{e.preventDefault();awake();const id=e.target.id;
   if(id==='f-home'){const go=e.submitter?.value;name=$('#name').value.trim();const r=($('#room')?.value||location.hash.slice(1)).trim().toUpperCase();
     if(!norm(name))err='Poné tu nombre.';else if(go!=='new'&&!/^[A-Z]{4}$/.test(r))err='El código tiene 4 letras.';
@@ -422,6 +437,7 @@ addEventListener('hashchange',()=>{if(mode==='home')draw()});
 /* ===== Arranque: si se recargó la página, vuelve solo a la partida ===== */
 const role=ses('role'),sv=saved();
 if(role?.role==='host'&&sv?.code===role.code)resume();
+else if(role?.role==='solo'&&role.solo?.past?.length){solo=role.solo;soloGo(0)}
 else if(role?.role==='join'&&name&&(!location.hash||location.hash.slice(1).toUpperCase()===role.code)){code=role.code;join()}
 else draw();
 }</script></body></html>
