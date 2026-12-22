@@ -94,7 +94,7 @@ dialog::backdrop{background:#2b1238b0}dialog>div{display:grid;gap:14px}
 <script>{
 /* ===== PALABRAS: separadas por coma. Se pueden agregar, sacar o mover de nivel. =====
    Números 1 y 2: fáciles (1 punto). 3 y 4: medias (2 puntos). 5: difíciles y compuestas (3 puntos). */
-const list=t=>t.replace(/\n/g,'').split(',').map(w=>w.trim()).filter(Boolean);
+const list=t=>t.split(/[,\n]/).map(w=>w.trim()).filter(Boolean);
 const FACILES=list(`asado,mate,empanada,alfajor,milanesa,pizza,helado,sandía,banana,limón,naranja,frutilla,uva,pera,manzana,tomate,papa,zanahoria,queso,huevo,pan
 chocolate,caramelo,chupetín,chicle,torta,flan,churro,galletita,pochoclo,café,vino,cerveza,jugo,agua,hielo,leche,sal,azúcar,miel,mayonesa,kétchup
 fideos,arroz,ensalada,sopa,pancho,hamburguesa,pescado,pollo,sushi,yerba,perro,gato,caballo,burro,vaca,toro,oveja,chancho,gallina,gallo,pollito,pato
