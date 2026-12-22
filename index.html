@@ -53,6 +53,7 @@ ol{margin:0;padding:0 0 0 22px}ol li{margin-bottom:7px}
 .five{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
 .five button{grid-column:span 2;background:#fff;color:var(--blue);font:400 52px var(--d);min-height:104px;padding:0}
 .five button:nth-child(n+4){grid-column:span 3}
+.five small{display:block;font:800 14px/1.2 Nunito,sans-serif;color:var(--ink)}
 .list{display:grid;gap:8px;list-style:none;margin:0;padding:0}
 .list li{display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);border-radius:14px;padding:8px 14px;min-height:54px;font-size:20px;font-weight:800;overflow-wrap:anywhere}
 .list b{font:400 22px var(--d);background:var(--blue);color:#fff;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none}
@@ -91,94 +92,100 @@ dialog::backdrop{background:#2b1238b0}dialog>div{display:grid;gap:14px}
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js" integrity="sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
 <script>{
-/* ===== PALABRAS: separadas por coma. Se pueden agregar o sacar. ===== */
-const W=`asado,mate,empanada,alfajor,choripán,milanesa,dulce de leche,ñoquis,locro,medialuna,fernet,pizza,fainá,helado,sandía,melón,banana,ananá,limón,
-mandarina,naranja,pomelo,frutilla,durazno,ciruela,uva,pera,manzana,kiwi,cereza,palta,ajo,cebolla,tomate,papa,batata,zapallo,zapallito,berenjena,morrón,
-choclo,zanahoria,lechuga,acelga,espinaca,brócoli,remolacha,arvejas,lentejas,porotos,garbanzo,aceituna,hongo,queso,huevo,huevo frito,pan,pan rallado,
-tostada,manteca,mermelada,chocolate,caramelo,chupetín,chicle,turrón,pan dulce,budín,torta,tarta,flan,gelatina,arroz con leche,factura,churro,
-bizcochito,galletita,panqueque,pochoclo,maní,garrapiñada,algodón de azúcar,café,cortado,té,vino,sidra,cerveza,soda,gaseosa,jugo,licuado,agua,hielo,
-leche,yogur,crema,sal,azúcar,miel,pimienta,orégano,mostaza,mayonesa,kétchup,salsa golf,vinagre,aceite,chimichurri,provoleta,morcilla,chorizo,salame,
-jamón,picada,matambre,vacío,costilla,achura,puchero,guiso,polenta,humita,tamal,canelones,ravioles,fideos,tuco,arroz,ensalada,ensalada rusa,vitel toné,
-sopa,puré,papas fritas,pancho,hamburguesa,sánguche,sánguche de miga,tortilla,pescado,atún,pollo,bondiola,sushi,yerba,bombilla,tereré,mate cocido,
-torta frita,chipá,pastelito,submarino,perro,gato,caballo,burro,vaca,toro,ternero,oveja,cabra,chancho,gallina,gallo,pollito,pato,pavo,pavo real,
-elefante,jirafa,león,tigre,puma,yaguareté,mono,oso,oso panda,pingüino,foca,lobo marino,ballena,orca,tiburón,delfín,pulpo,calamar,cangrejo,camarón,
-medusa,estrella de mar,caballito de mar,tortuga,víbora,yacaré,lagartija,iguana,camaleón,sapo,rana,mariposa,abeja,avispa,hormiga,araña,alacrán,mosca,
-mosquito,pulga,piojo,garrapata,cucaracha,grillo,bicho bolita,vaquita de San Antonio,luciérnaga,lombriz,caracol,babosa,murciélago,búho,lechuza,loro,
-canario,hornero,gorrión,paloma,gaviota,águila,cóndor,flamenco,ñandú,avestruz,carpincho,llama,guanaco,vicuña,zorro,zorrino,lobo,liebre,conejo,ratón,
-hámster,ardilla,erizo,castor,canguro,camello,cebra,rinoceronte,hipopótamo,mulita,oso hormiguero,perezoso,dinosaurio,dragón,unicornio,cachorro,surubí,
-dorado,piraña,trucha,playa,montaña,cerro,sierra,río,arroyo,lago,laguna,mar,ola,isla,desierto,selva,bosque,volcán,cascada,glaciar,cueva,pampa,campo,
-nieve,lluvia,tormenta,granizo,niebla,rayo,trueno,viento,sudestada,arcoíris,nube,huracán,terremoto,inundación,sequía,sol,luna,luna llena,estrella,
-estrella fugaz,planeta,cometa,eclipse,fuego,humo,ceniza,barro,charco,arena,piedra,oro,plata,diamante,petróleo,flor,rosa,girasol,margarita,jazmín,ceibo,
-jacarandá,ombú,sauce,pino,eucalipto,palmera,árbol,hoja,raíz,semilla,cactus,pasto,yuyo,trébol,espina,enredadera,maceta,amanecer,atardecer,horizonte,
-sombra,rocío,escarcha,escuela,jardín de infantes,universidad,hospital,aeropuerto,terminal,estación,estadio,cancha,cine,teatro,museo,biblioteca,
-librería,supermercado,almacén,farmacia,verdulería,carnicería,ferretería,veterinaria,juguetería,shopping,feria,banco,correo,comisaría,cárcel,castillo,
-palacio,iglesia,convento,cementerio,hotel,camping,plaza,zoológico,circo,parque de diversiones,gimnasio,peluquería,kiosco,panadería,heladería,pizzería,
-parrilla,boliche,bar,restaurante,estación de servicio,gomería,taller,fábrica,granja,estancia,tambo,galpón,faro,muelle,puerto,puente,túnel,autopista,
-ruta,peaje,rotonda,esquina,vereda,callejón,barrio,departamento,edificio,rascacielos,casa,rancho,cabaña,carpa,quincho,ascensor,escalera,
-escalera mecánica,balcón,cocina,baño,living,dormitorio,patio,terraza,garaje,sótano,altillo,pasillo,techo,pared,piso,puerta,ventana,persiana,reja,
-medianera,pileta,pelopincho,sala de espera,vestuario,embajada,laboratorio,obra en construcción,Argentina,Uruguay,Brasil,Chile,Paraguay,México,Cuba,
-España,Italia,Francia,Alemania,Inglaterra,Rusia,Grecia,Egipto,India,China,Japón,Australia,Estados Unidos,Qatar,París,Roma,Venecia,Nueva York,Hollywood,
-Miami,Río de Janeiro,Punta del Este,Buenos Aires,Córdoba,Rosario,Mendoza,Salta,Jujuy,Tucumán,Misiones,Patagonia,Bariloche,Ushuaia,Mar del Plata,
-Villa Carlos Paz,La Boca,Caminito,Obelisco,Casa Rosada,Plaza de Mayo,Teatro Colón,avenida Corrientes,Cataratas del Iguazú,Perito Moreno,Aconcagua,
-Tren a las Nubes,Islas Malvinas,Antártida,África,Amazonas,Polo Norte,Torre Eiffel,Muralla China,pirámide,Coliseo,Estatua de la Libertad,auto,colectivo,
-parada de colectivo,bicicleta,rueditas,moto,monopatín,skate,rollers,tren,subte,tranvía,avión,avioneta,helicóptero,globo aerostático,ala delta,
-paracaídas,barco,velero,lancha,canoa,kayak,bote salvavidas,crucero,cohete,ovni,taxi,remís,ambulancia,patrullero,autobomba,tractor,camión,camioneta,
-casa rodante,carreta,trineo,semáforo,rueda,volante,freno,bocina,baúl,patente,nafta,motor,limpiaparabrisas,espejo retrovisor,cinturón de seguridad,
-casco,multa,grúa,bache,embotellamiento,estacionamiento,boleto,pasaporte,médico,enfermera,cirujano,psicólogo,dentista,veterinario,maestra,directora,
-preceptor,bombero,policía,detective,espía,cocinero,mozo,panadero,carnicero,verdulero,kiosquero,heladero,almacenero,payaso,mago,malabarista,trapecista,
-astronauta,científico,pirata,cowboy,gaucho,soldado,granadero,rey,reina,princesa,príncipe,presidente,diputado,abogado,juez,escribano,contador,
-periodista,locutor,fotógrafo,actor,modelo,influencer,cantante,bailarina,pintor,escultor,escritor,arquitecto,ingeniero,albañil,plomero,electricista,
-gasista,carpintero,mecánico,jardinero,peluquero,modista,portero,sereno,cartero,cadete,cajera,colectivero,taxista,camionero,piloto,azafata,marinero,
-bañero,buzo,árbitro,arquero,director técnico,hincha,relator,bruja,vampiro,fantasma,zombie,hombre lobo,robot,sirena,ninja,samurái,momia,gladiador,
-extraterrestre,duende,hada,gigante,ogro,monstruo,esqueleto,superhéroe,villano,ladrón,rehén,náufrago,turista,jubilado,millonario,hippie,monja,cura,
-Papá Noel,Reyes Magos,Ratón Pérez,abuela,abuelo,mamá,hermano,tía,primo,sobrino,nieto,suegra,cuñado,yerno,bebé,mellizos,novia,vecino,familia,padrino,
-ahijado,amigo invisible,mejor amigo,ex,tocayo,fútbol,fútbol cinco,gol,penal,tiro libre,tarjeta roja,córner,pelota,arco,red,botines,silbato,hinchada,
-Mundial,superclásico,Copa América,alargue,empate,VAR,tenis,pádel,básquet,vóley,rugby,hockey,polo,boxeo,karate,judo,natación,atletismo,maratón,
-gimnasia artística,patín,esquí,snowboard,surf,buceo,pesca,caña de pescar,golf,bowling,ping pong,metegol,pool,dardos,ajedrez,damas,truco,chinchón,
-escoba de quince,dominó,bingo,lotería,quiniela,ruleta,casino,generala,dado,tutti frutti,ta te ti,ahorcado,dígalo con mímica,piedra papel o tijera,
-escondidas,mancha,rayuela,elástico,bolita,figuritas,trompo,barrilete,yoyó,rompecabezas,muñeca,títere,peluche,plastilina,burbuja,hamaca,tobogán,
-subibaja,trepadora,calesita,sortija,montaña rusa,vuelta al mundo,tren fantasma,autitos chocadores,cama elástica,castillo inflable,pistola de agua,
-bombita de agua,videojuego,joystick,yoga,pesas,abdominales,Juegos Olímpicos,podio,medalla,trofeo,guitarra,guitarra criolla,bandoneón,acordeón,piano,
-batería,violín,trompeta,saxofón,flauta,armónica,bombo,redoblante,platillos,pandereta,maraca,triángulo,micrófono,parlante,tango,milonga,folklore,
-chacarera,zamba,malambo,cumbia,cuarteto,rock,reguetón,ópera,ballet,murga,karaoke,recital,orquesta,coro,himno nacional,serenata,disco,casete,DJ,pogo,
-libro,cuaderno,carpeta,diario,revista,historieta,diccionario,enciclopedia,lápiz,birome,resaltador,fibra,goma de borrar,sacapuntas,regla,compás,
-cartuchera,plasticola,tijera,abrochadora,clip,cinta scotch,chinche,pizarrón,tiza,guardapolvo,boletín,recreo,examen,machete,tarea,acto escolar,
-viaje de egresados,diploma,campana,bandera,escarapela,martillo,clavo,tornillo,tuerca,serrucho,destornillador,agujereadora,pinza,llave inglesa,alicate,
-hacha,pala,rastrillo,carretilla,manguera,regadera,balde,pincel,rodillo,soga,nudo,alambre,cadena,llave,llavero,candado,cerradura,timbre,
-portero eléctrico,enchufe,cable,lamparita,lámpara,linterna,vela,velador,fósforo,encendedor,pila,cargador,paraguas,reloj,reloj despertador,
-reloj de arena,espejo,almohada,colchón,frazada,sábana,acolchado,cama,cucheta,cuna,silla,silla mecedora,mesa,mesa ratona,sillón,sofá cama,reposera,
-banco de plaza,hamaca paraguaya,alfombra,cortina,placard,percha,cajón,estante,florero,cuadro,portarretratos,adorno,imán de heladera,heladera,freezer,
-horno,microondas,hornalla,tostadora,licuadora,batidora,pava,pava eléctrica,termo,lavarropas,tender,broche,plancha,aspiradora,escoba,palita,
-trapo de piso,secador,esponja,detergente,lavandina,jabón,shampoo,toalla,bidet,inodoro,papel higiénico,ducha,bañadera,canilla,desagüe,destapacaños,
-cepillo de dientes,pasta dental,hilo dental,peine,secador de pelo,hebilla,colita de pelo,perfume,desodorante,maquillaje,lápiz labial,esmalte,
-crema solar,afeitadora,curita,venda,algodón,termómetro,jarabe,pastilla,vacuna,yeso,muletas,silla de ruedas,ventilador,aire acondicionado,estufa,
-salamandra,chimenea,garrafa,matafuego,alarma,plato,vaso,copa,taza,jarra,cuchara,cucharón,cucharita,cuchillo,tenedor,olla,olla a presión,sartén,asadera,
-espumadera,colador,rallador,palo de amasar,abrelatas,sacacorchos,tapa,corcho,tupper,mantel,servilleta,repasador,escarbadientes,sorbete,botella,sifón,
-damajuana,cantimplora,heladerita,canasta,bolsa,changuito,tacho de basura,mochila,valija,riñonera,cartera,billetera,monedero,moneda,billete,dólar,
-tarjeta de crédito,cheque,caja fuerte,alcancía,factura de luz,sobre,estampilla,buzón,paquete,regalo,moño,guirnalda,piñata,vela de cumpleaños,souvenir,
-cinta métrica,balanza,lupa,brújula,mapa,ancla,espada,escudo,arco y flecha,lanza,cañón,armadura,corona,cetro,bola de cristal,varita mágica,galera,
-pañuelo,jaula,pecera,correa,cucha,herradura,montura,lazo,rebenque,boleadoras,facón,poncho,alpargata,boina,remera,camisa,buzo con capucha,pulóver,
-chaleco,campera,tapado,piloto de lluvia,saco,corbata,traje,smoking,vestido,vestido de novia,pollera,pantalón,jean,calza,jogging,short,bermuda,malla,
-bikini,calzoncillo,bombacha,corpiño,media,zapato,zapatilla,bota,bota de lluvia,ojota,pantufla,taco aguja,cordón,cinturón,tiradores,sombrero,gorra,
-gorro de lana,vincha,bufanda,guante,anteojos,anteojos de sol,lentes de contacto,anillo,aros,collar,pulsera,piercing,tatuaje,botón,bolsillo,cierre,
-alfiler de gancho,aguja,hilo,lana,delantal,piyama,disfraz,máscara,peluca,antifaz,uniforme,chupete,mamadera,pañal,babero,cochecito,sonajero,televisor,
-control remoto,computadora,notebook,mouse,teclado,pantalla,impresora,pendrive,celular,teléfono público,contestador,antena,cámara de fotos,selfie,
-filmadora,radio,auriculares,wifi,internet,contraseña,mail,audio de WhatsApp,grupo de la familia,videollamada,emoji,meme,sticker,hashtag,seguidor,virus,
-hacker,inteligencia artificial,dron,satélite,telescopio,microscopio,calculadora,cajero automático,código QR,corazón,cerebro,pulmón,estómago,riñón,
-hígado,nariz,oreja,ojo,ceja,pestaña,boca,labio,diente,muela,muela de juicio,lengua,garganta,cuello,hombro,brazo,mano,puño,dedo,dedo gordo,uña,espalda,
-panza,ombligo,cintura,cola,pierna,rodilla,codo,tobillo,pie,talón,bigote,barba,patilla,flequillo,trenza,rodete,rulos,pelado,canas,pelo,piel,arruga,
-lunar,peca,grano,cicatriz,hueso,sangre,músculo,lágrima,baba,moco,cumpleaños,quinceañera,bautismo,casamiento,despedida de soltero,luna de miel,divorcio,
-velorio,Navidad,arbolito de Navidad,pesebre,Nochebuena,Año Nuevo,brindis,fuegos artificiales,Carnaval,Pascua,huevo de Pascua,Halloween,Día de la Madre,
-Día del Amigo,Día de la Primavera,25 de Mayo,vacaciones,fin de semana largo,feriado,siesta,sobremesa,picnic,fogón,previa,verano,otoño,invierno,
-primavera,lunes,domingo,medianoche,mediodía,amor,amor a primera vista,odio,miedo,alegría,tristeza,enojo,risa,llanto,sueño,pesadilla,insomnio,sonámbulo,
-secreto,mentira,chisme,suerte,mala suerte,cábala,mufa,memoria,olvido,silencio,ruido,hambre,sed,calor,frío,dolor,vergüenza,celos,envidia,orgullo,
-paciencia,vagancia,apuro,aburrimiento,nostalgia,coraje,fama,magia,tiempo,futuro,pasado,infancia,vejez,libertad,justicia,paz,guerra,deuda,inflación,
-sueldo,aguinaldo,descuento,oferta,mudanza,viaje,incendio,choque,apagón,corte de luz,robo,persecución,paro,piquete,elecciones,herencia,tesoro,trampa,
-eco,laberinto,adivinanza,trabalenguas,chiste,piropo,poema,cuento,leyenda,receta,película,película de terror,dibujito animado,telenovela,noticiero,
-propaganda,autógrafo,alfombra roja,propina,apodo,firma,huella digital,abrazo,beso,apretón de manos,guiño,aplauso,silbido,grito,susurro,estornudo,
-bostezo,ronquido,hipo,eructo,cosquillas,mareo,resfrío,fiebre,alergia,tos,dieta,ayuno,empacho,resaca,caída,tropezón,empujón,pellizco,cachetada,patada,
-salto,carrera,baile,trencito,fila,turno,ensayo,zurdo,tortícolis,trámite,DNI,fotocopia,reunión de consorcio,expensas,horóscopo,signo zodiacal,tarot,
-gato negro,trébol de cuatro hojas,invisible,infinito,cero,trece,círculo,espiral,rojo,celeste y blanco`.replace(/\n/g,'').split(',').map(w=>w.trim()).filter(Boolean);
+/* ===== PALABRAS: separadas por coma. Se pueden agregar, sacar o mover de nivel. =====
+   Números 1 y 2: fáciles (1 punto). 3 y 4: medias (2 puntos). 5: difíciles y compuestas (3 puntos). */
+const list=t=>t.replace(/\n/g,'').split(',').map(w=>w.trim()).filter(Boolean);
+const FACILES=list(`asado,mate,empanada,alfajor,milanesa,pizza,helado,sandía,banana,limón,naranja,frutilla,uva,pera,manzana,tomate,papa,zanahoria,queso,huevo,pan
+chocolate,caramelo,chupetín,chicle,torta,flan,churro,galletita,pochoclo,café,vino,cerveza,jugo,agua,hielo,leche,sal,azúcar,miel,mayonesa,kétchup
+fideos,arroz,ensalada,sopa,pancho,hamburguesa,pescado,pollo,sushi,yerba,perro,gato,caballo,burro,vaca,toro,oveja,chancho,gallina,gallo,pollito,pato
+elefante,jirafa,león,tigre,mono,oso,pingüino,ballena,tiburón,delfín,pulpo,cangrejo,tortuga,víbora,sapo,rana,mariposa,abeja,hormiga,araña,mosca
+mosquito,piojo,cucaracha,caracol,murciélago,búho,loro,paloma,águila,conejo,ratón,ardilla,canguro,camello,cebra,dinosaurio,dragón,unicornio,playa
+montaña,río,lago,mar,ola,isla,desierto,selva,bosque,volcán,nieve,lluvia,tormenta,rayo,trueno,viento,arcoíris,nube,sol,luna,estrella,planeta,fuego,humo
+arena,piedra,oro,diamante,flor,rosa,girasol,árbol,hoja,cactus,pasto,escuela,hospital,aeropuerto,estadio,cancha,cine,museo,biblioteca,supermercado
+farmacia,banco,cárcel,castillo,iglesia,cementerio,hotel,plaza,zoológico,circo,gimnasio,kiosco,panadería,heladería,granja,faro,puente,túnel,edificio
+casa,carpa,ascensor,escalera,cocina,baño,patio,techo,puerta,ventana,pileta,Argentina,Brasil,Italia,Egipto,China,Japón,París,auto,colectivo,bicicleta
+moto,tren,subte,avión,helicóptero,barco,cohete,taxi,ambulancia,tractor,camión,semáforo,rueda,volante,médico,maestra,bombero,policía,cocinero,mozo
+payaso,mago,astronauta,pirata,rey,reina,princesa,príncipe,presidente,cantante,pintor,piloto,árbitro,arquero,bruja,vampiro,fantasma,zombie,robot,sirena
+ninja,momia,extraterrestre,monstruo,esqueleto,superhéroe,ladrón,abuela,abuelo,mamá,hermano,bebé,novia,familia,fútbol,gol,penal,pelota,arco,tenis
+básquet,boxeo,natación,ajedrez,truco,dado,muñeca,hamaca,tobogán,guitarra,piano,batería,violín,trompeta,flauta,micrófono,tango,libro,cuaderno,diario
+lápiz,tijera,martillo,clavo,llave,candado,timbre,lámpara,linterna,vela,fósforo,paraguas,reloj,espejo,almohada,cama,silla,mesa,sillón,heladera,horno
+microondas,escoba,jabón,toalla,inodoro,ducha,peine,perfume,termómetro,plato,vaso,taza,cuchara,cuchillo,tenedor,olla,sartén,botella,mochila,valija
+billetera,moneda,billete,regalo,mapa,espada,corona,remera,camisa,vestido,pantalón,zapato,zapatilla,bota,ojota,sombrero,gorra,bufanda,guante,anteojos
+anillo,collar,tatuaje,botón,piyama,disfraz,máscara,chupete,pañal,televisor,computadora,celular,radio,auriculares,internet,corazón,nariz,oreja,ojo,boca
+diente,lengua,mano,dedo,uña,panza,ombligo,pierna,rodilla,pie,bigote,barba,pelo,hueso,sangre,cumpleaños,casamiento,Navidad,Carnaval,vacaciones,verano
+invierno,risa,llanto,abrazo,beso`);
+const MEDIAS=list(`choripán,ñoquis,locro,medialuna,fernet,melón,ananá,mandarina,pomelo,durazno,ciruela,kiwi,cereza,palta,ajo,cebolla,batata,zapallo,zapallito,berenjena
+morrón,choclo,lechuga,espinaca,brócoli,arvejas,lentejas,porotos,garbanzo,aceituna,hongo,tostada,manteca,mermelada,turrón,budín,tarta,gelatina,factura
+bizcochito,panqueque,maní,cortado,té,sidra,soda,gaseosa,licuado,yogur,crema,pimienta,mostaza,aceite,chimichurri,morcilla,chorizo,salame,jamón,picada
+costilla,puchero,guiso,polenta,canelones,ravioles,tuco,puré,sánguche,tortilla,atún,bondiola,bombilla,pastelito,submarino,ternero,cabra,pavo,puma,foca
+orca,calamar,camarón,medusa,yacaré,lagartija,iguana,camaleón,avispa,alacrán,pulga,grillo,luciérnaga,lechuza,canario,gaviota,cóndor,flamenco,ñandú
+avestruz,carpincho,llama,zorro,lobo,liebre,hámster,erizo,castor,rinoceronte,hipopótamo,cachorro,cerro,cascada,cueva,pampa,campo,granizo,niebla,huracán
+terremoto,inundación,cometa,eclipse,barro,charco,plata,margarita,jazmín,pino,palmera,raíz,semilla,yuyo,maceta,amanecer,atardecer,sombra,universidad
+teatro,librería,almacén,verdulería,carnicería,ferretería,veterinaria,juguetería,shopping,feria,correo,palacio,camping,peluquería,pizzería,parrilla
+boliche,bar,restaurante,gomería,taller,fábrica,puerto,autopista,ruta,esquina,vereda,rancho,cabaña,balcón,living,dormitorio,terraza,garaje,sótano,pared
+piso,reja,pelopincho,Uruguay,Chile,Paraguay,México,Cuba,España,Francia,Alemania,Inglaterra,Rusia,Grecia,India,Australia,Roma,Venecia,Hollywood,Miami
+Córdoba,Rosario,Mendoza,Salta,Jujuy,Tucumán,Patagonia,Bariloche,Ushuaia,Caminito,Obelisco,Aconcagua,Antártida,África,pirámide,rueditas,monopatín,skate
+rollers,tranvía,avioneta,paracaídas,velero,lancha,canoa,kayak,crucero,ovni,remís,patrullero,autobomba,camioneta,trineo,freno,bocina,baúl,nafta,motor
+casco,multa,grúa,boleto,pasaporte,enfermera,dentista,veterinario,directora,detective,panadero,carnicero,verdulero,kiosquero,heladero,almacenero
+malabarista,trapecista,cowboy,gaucho,soldado,abogado,juez,fotógrafo,actor,bailarina,albañil,plomero,electricista,carpintero,mecánico,jardinero
+peluquero,portero,cartero,cajera,colectivero,taxista,camionero,azafata,marinero,bañero,buzo,hincha,duende,hada,gigante,turista,millonario,tía,primo
+sobrino,nieto,suegra,mellizos,vecino,red,botines,silbato,Mundial,pádel,vóley,rugby,hockey,karate,judo,patín,esquí,snowboard,surf,pesca,golf,bowling
+metegol,pool,dardos,damas,chinchón,dominó,bingo,ruleta,escondidas,mancha,rayuela,elástico,bolita,figuritas,trompo,barrilete,yoyó,rompecabezas,títere
+peluche,plastilina,burbuja,subibaja,calesita,videojuego,yoga,pesas,medalla,trofeo,acordeón,saxofón,bombo,maraca,triángulo,cumbia,rock,ópera,ballet
+murga,karaoke,recital,orquesta,coro,disco,DJ,carpeta,revista,historieta,diccionario,birome,fibra,sacapuntas,regla,cartuchera,plasticola,clip,pizarrón
+tiza,guardapolvo,recreo,examen,tarea,campana,bandera,tornillo,serrucho,destornillador,pinza,hacha,pala,carretilla,manguera,regadera,balde,pincel
+rodillo,soga,nudo,cadena,llavero,enchufe,cable,lamparita,encendedor,pila,colchón,frazada,sábana,cuna,reposera,alfombra,cortina,percha,cajón,florero
+cuadro,freezer,tostadora,licuadora,pava,termo,lavarropas,plancha,aspiradora,palita,secador,esponja,shampoo,bidet,bañadera,canilla,desodorante
+maquillaje,afeitadora,curita,venda,algodón,pastilla,vacuna,ventilador,estufa,chimenea,alarma,copa,jarra,cucharón,cucharita,asadera,abrelatas
+sacacorchos,tapa,tupper,mantel,servilleta,repasador,sorbete,heladerita,canasta,bolsa,cartera,dólar,cheque,sobre,buzón,paquete,moño,piñata,balanza,lupa
+brújula,ancla,escudo,lanza,cañón,armadura,pañuelo,jaula,pecera,correa,cucha,herradura,montura,lazo,poncho,alpargata,boina,pulóver,chaleco,campera
+tapado,saco,corbata,traje,pollera,jean,calza,jogging,short,bermuda,malla,bikini,calzoncillo,bombacha,corpiño,media,pantufla,cordón,cinturón,vincha
+aros,pulsera,piercing,bolsillo,cierre,aguja,hilo,lana,delantal,peluca,antifaz,uniforme,mamadera,babero,cochecito,sonajero,notebook,mouse,teclado
+pantalla,impresora,pendrive,selfie,wifi,contraseña,mail,videollamada,emoji,meme,sticker,virus,dron,satélite,telescopio,microscopio,calculadora,cerebro
+pulmón,estómago,ceja,labio,muela,garganta,cuello,hombro,brazo,puño,espalda,cintura,cola,codo,trenza,rulos,pelado,piel,lunar,peca,grano,músculo,lágrima
+baba,moco,pesebre,brindis,Pascua,Halloween,siesta,picnic,fogón,otoño,primavera,lunes,domingo,amor,odio,miedo,alegría,tristeza,enojo,sueño,pesadilla
+secreto,mentira,suerte,silencio,ruido,hambre,sed,calor,frío,dolor,celos,orgullo,fama,magia,tiempo,futuro,pasado,paz,guerra,mudanza,viaje,incendio
+choque,apagón,robo,tesoro,laberinto,adivinanza,chiste,poema,cuento,receta,película,telenovela,noticiero,autógrafo,propina,apodo,firma,aplauso,silbido
+grito,estornudo,bostezo,ronquido,hipo,eructo,cosquillas,mareo,resfrío,fiebre,alergia,tos,dieta,caída,empujón,cachetada,patada,salto,carrera,baile,fila
+zurdo,DNI,infinito,cero,círculo,espiral,rojo`);
+const DIFICILES=list(`dulce de leche,fainá,acelga,remolacha,huevo frito,pan rallado,pan dulce,arroz con leche,garrapiñada,algodón de azúcar,orégano,salsa golf,vinagre
+provoleta,matambre,vacío,achura,humita,tamal,ensalada rusa,vitel toné,papas fritas,sánguche de miga,tereré,mate cocido,torta frita,chipá,pavo real
+yaguareté,oso panda,lobo marino,estrella de mar,caballito de mar,garrapata,bicho bolita,vaquita de San Antonio,lombriz,babosa,hornero,gorrión,guanaco
+vicuña,zorrino,mulita,oso hormiguero,perezoso,surubí,dorado,piraña,trucha,sierra,arroyo,laguna,glaciar,sudestada,sequía,luna llena,estrella fugaz
+ceniza,petróleo,ceibo,jacarandá,ombú,sauce,eucalipto,trébol,espina,enredadera,horizonte,rocío,escarcha,jardín de infantes,terminal,estación,comisaría
+convento,parque de diversiones,estación de servicio,estancia,tambo,galpón,muelle,peaje,rotonda,callejón,barrio,departamento,rascacielos,quincho
+escalera mecánica,altillo,pasillo,persiana,medianera,sala de espera,vestuario,embajada,laboratorio,obra en construcción,Estados Unidos,Qatar
+Nueva York,Río de Janeiro,Punta del Este,Buenos Aires,Misiones,Mar del Plata,Villa Carlos Paz,La Boca,Casa Rosada,Plaza de Mayo,Teatro Colón
+avenida Corrientes,Cataratas del Iguazú,Perito Moreno,Tren a las Nubes,Islas Malvinas,Amazonas,Polo Norte,Torre Eiffel,Muralla China,Coliseo
+Estatua de la Libertad,parada de colectivo,globo aerostático,ala delta,bote salvavidas,casa rodante,carreta,patente,limpiaparabrisas,espejo retrovisor
+cinturón de seguridad,bache,embotellamiento,estacionamiento,cirujano,psicólogo,preceptor,espía,científico,granadero,diputado,escribano,contador
+periodista,locutor,modelo,influencer,escultor,escritor,arquitecto,ingeniero,gasista,modista,sereno,cadete,director técnico,relator,hombre lobo,samurái
+gladiador,ogro,villano,rehén,náufrago,jubilado,hippie,monja,cura,Papá Noel,Reyes Magos,Ratón Pérez,cuñado,yerno,padrino,ahijado,amigo invisible
+mejor amigo,ex,tocayo,fútbol cinco,tiro libre,tarjeta roja,córner,hinchada,superclásico,Copa América,alargue,empate,VAR,polo,atletismo,maratón
+gimnasia artística,buceo,caña de pescar,ping pong,escoba de quince,lotería,quiniela,casino,generala,tutti frutti,ta te ti,ahorcado,dígalo con mímica
+piedra papel o tijera,trepadora,sortija,montaña rusa,vuelta al mundo,tren fantasma,autitos chocadores,cama elástica,castillo inflable,pistola de agua
+bombita de agua,joystick,abdominales,Juegos Olímpicos,podio,guitarra criolla,bandoneón,armónica,redoblante,platillos,pandereta,parlante,milonga
+folklore,chacarera,zamba,malambo,cuarteto,reguetón,himno nacional,serenata,casete,pogo,enciclopedia,resaltador,goma de borrar,compás,abrochadora
+cinta scotch,chinche,boletín,machete,acto escolar,viaje de egresados,diploma,escarapela,tuerca,agujereadora,llave inglesa,alicate,rastrillo,alambre
+cerradura,portero eléctrico,velador,cargador,reloj despertador,reloj de arena,acolchado,cucheta,silla mecedora,mesa ratona,sofá cama,banco de plaza
+hamaca paraguaya,placard,estante,portarretratos,adorno,imán de heladera,hornalla,batidora,pava eléctrica,tender,broche,trapo de piso,detergente
+lavandina,papel higiénico,desagüe,destapacaños,cepillo de dientes,pasta dental,hilo dental,secador de pelo,hebilla,colita de pelo,lápiz labial,esmalte
+crema solar,jarabe,yeso,muletas,silla de ruedas,aire acondicionado,salamandra,garrafa,matafuego,olla a presión,espumadera,colador,rallador
+palo de amasar,corcho,escarbadientes,sifón,damajuana,cantimplora,changuito,tacho de basura,riñonera,monedero,tarjeta de crédito,caja fuerte,alcancía
+factura de luz,estampilla,guirnalda,vela de cumpleaños,souvenir,cinta métrica,arco y flecha,cetro,bola de cristal,varita mágica,galera,rebenque
+boleadoras,facón,buzo con capucha,piloto de lluvia,smoking,vestido de novia,bota de lluvia,taco aguja,tiradores,gorro de lana,anteojos de sol
+lentes de contacto,alfiler de gancho,control remoto,teléfono público,contestador,antena,cámara de fotos,filmadora,audio de WhatsApp
+grupo de la familia,hashtag,seguidor,hacker,inteligencia artificial,cajero automático,código QR,riñón,hígado,pestaña,muela de juicio,dedo gordo
+tobillo,talón,patilla,flequillo,rodete,canas,arruga,cicatriz,quinceañera,bautismo,despedida de soltero,luna de miel,divorcio,velorio
+arbolito de Navidad,Nochebuena,Año Nuevo,fuegos artificiales,huevo de Pascua,Día de la Madre,Día del Amigo,Día de la Primavera,25 de Mayo
+fin de semana largo,feriado,sobremesa,previa,medianoche,mediodía,amor a primera vista,insomnio,sonámbulo,chisme,mala suerte,cábala,mufa,memoria,olvido
+vergüenza,envidia,paciencia,vagancia,apuro,aburrimiento,nostalgia,coraje,infancia,vejez,libertad,justicia,deuda,inflación,sueldo,aguinaldo,descuento
+oferta,corte de luz,persecución,paro,piquete,elecciones,herencia,trampa,eco,trabalenguas,piropo,leyenda,película de terror,dibujito animado,propaganda
+alfombra roja,huella digital,apretón de manos,guiño,susurro,ayuno,empacho,resaca,tropezón,pellizco,trencito,turno,ensayo,tortícolis,trámite,fotocopia
+reunión de consorcio,expensas,horóscopo,signo zodiacal,tarot,gato negro,trébol de cuatro hojas,invisible,trece,celeste y blanco`);
+const LV=[FACILES,MEDIAS,DIFICILES],W=LV.flat();
+const LEVEL=[0,0,1,1,2],PTS=[1,1,2,2,3],NAME=['Fácil','Fácil','Media','Media','Difícil'];
+const pts=n=>n===1?'1 punto':n+' puntos';
 
 /* ===== Utilidades ===== */
 const TOTAL=13,MIN=2,MAX=10,CH='BCDFGJKLMNPRSTVXZ';
@@ -205,17 +212,18 @@ const conns=new Map();                    // anfitrión: k -> {cid,last,sent,q}
 
 /* ===== Reglas de la partida: corre solo en el celu anfitrión ===== */
 const P=k=>S.players.find(p=>p.k===k);
-const tally=()=>{let tot=TOTAL,sc=0;S.results.forEach((r,i)=>{if(r==='ok')sc++;if(r==='bad'){if(i+1>=tot)sc=Math.max(0,sc-1);else tot--}});return {tot,sc}};
+const tally=()=>{let tot=TOTAL,sc=0,hits=0;S.results.forEach((o,i)=>{const r=o&&o.r||o,p=o&&o.p||1;if(r==='ok'){sc+=p;hits++}if(r==='bad'){if(i+1>=tot)sc=Math.max(0,sc-1);else tot--}});return {tot,sc,hits}};
 // Las palabras ya usadas se recuerdan en este celu, para no repetir hasta gastar casi toda la lista.
-const freshDeck=()=>{const used=new Set(loc('used')||[]);let d=W.filter(w=>!used.has(w));if(d.length<100){loc('used',[]);d=W}return mix(d)};
-const five=(o,own)=>{const out=own?[own]:[];
-  while(out.length<5){if(!o.deck.length){loc('used',[]);o.deck=mix(W)}const w=o.deck.pop();if(!out.includes(w))out.push(w)}
-  loc('used',[...(loc('used')||[]),...out].slice(-W.length));return mix(out)};
+// Un mazo por nivel. Las palabras ya usadas se recuerdan en este celu, para no repetir hasta gastar casi todo el nivel.
+const freshDecks=()=>{let used=new Set(loc('used')||[]);return LV.map(l=>{let d=l.filter(w=>!used.has(w));if(d.length<40){used=new Set([...used].filter(w=>!l.includes(w)));loc('used',[...used]);d=l}return mix(d)})};
+const five=(o,own)=>{if(!o.decks)o.decks=freshDecks();const out=[],at=own?2+rnd(2):-1;
+  LEVEL.forEach((lv,i)=>{if(i===at)return out.push(own);let w;do{if(!o.decks[lv].length)o.decks[lv]=mix(LV[lv]);w=o.decks[lv].pop()}while(out.includes(w)||w===own);out.push(w)});
+  loc('used',[...(loc('used')||[]),...out].slice(-W.length));return out};
 // Palabras de la familia: cada una sale una vez, en cartas al azar. Cuando ya salieron todas, descansan una partida.
 const ownList=()=>[...new Set((loc('own')||'').split(/[,\n]/).map(x=>x.trim().slice(0,40)).filter(Boolean))];
 const ownTake=n=>{const all=ownList(),u=new Set(loc('ownused')||[]),l=mix(all.filter(w=>!u.has(w))).slice(0,n);loc('ownused',l.length?[...u,...l]:[]);return l};
 const draw5=()=>{const w=S.own[S.card];delete S.own[S.card];return five(S,w)};
-const newGame=()=>{S.deck=freshDeck();S.own={};const at=mix(Array.from({length:TOTAL},(_,i)=>i+1));ownTake(TOTAL).forEach((w,i)=>S.own[at[i]]=w);
+const newGame=()=>{S.decks=freshDecks();S.own={};const at=mix(Array.from({length:TOTAL},(_,i)=>i+1));ownTake(TOTAL).forEach((w,i)=>S.own[at[i]]=w);
   S.game++;S.results=[];S.card=0;S.over=false;newCard(S.players[(S.game-1)%S.players.length].k)};
 const newCard=k=>{S.card++;deal(k)};
 const deal=k=>{Object.assign(S,{phase:'pick',turn:k,five:draw5(),num:0,ban:[],clues:{},list:[],ans:'',res:''})};
@@ -225,7 +233,7 @@ const secret=()=>S.five[S.num-1];
 const toCompare=()=>{const l=[];for(const p of givers())if(S.clues[p.k])l.push({k:p.k,n:p.name,t:S.clues[p.k],x:false});
   const c={};l.forEach(o=>{const q=canon(o.t);c[q]=(c[q]||0)+1});l.forEach(o=>o.x=c[canon(o.t)]>1);S.list=l;S.phase=givers().length<2?'guess':'compare'};
 const allIn=()=>{if(S.phase==='write'&&givers().length&&givers().every(p=>S.clues[p.k]))toCompare()};
-const finish=r=>{S.results[S.card-1]=r;S.res=r;S.phase='result'};
+const finish=r=>{S.results[S.card-1]={r,p:PTS[S.num-1]||1};S.res=r;S.phase='result'};
 const remove=k=>{const p=P(k);if(!p||k===S.host)return;const next=S.turn===k?after(k):0;S.players=S.players.filter(q=>q.k!==k);const c=conns.get(k);if(c){conns.delete(k);tell(c.cid,{t:'no',why:'Saliste de la sala.'})}
   if(S.phase==='lobby'||S.phase==='end')return;if(next&&S.phase!=='result')deal(next);else{if(next)S.turn=next,S.gone=true;delete S.clues[k];allIn()}};
 const act=(k,m)=>{ // k: quién lo pide. Todo se valida acá.
@@ -251,7 +259,7 @@ const act=(k,m)=>{ // k: quién lo pide. Todo se valida acá.
   default:return}
   push()};
 const viewFor=k=>{const T=k===S.turn,f=S.phase,t=tally(),tp=P(S.turn);
-  const v={code:S.code,f,me:k,host:S.host,H:k===S.host,T,tn:tp?tp.name:'',card:S.card,tot:t.tot,sc:t.sc,
+  const v={code:S.code,f,me:k,host:S.host,H:k===S.host,T,tn:tp?tp.name:'',card:S.card,tot:t.tot,sc:t.sc,hits:t.hits,pts:PTS[S.num-1]||0,
     ps:S.players.map(p=>({k:p.k,n:p.name,on:p.on,turn:f!=='lobby'&&f!=='end'&&p.k===S.turn,done:f==='write'&&!!S.clues[p.k]}))};
   if(f==='pick'){v.ban=S.ban;if(!T)v.five=S.five}
   if(f==='write'){v.num=S.num;v.any=Object.keys(S.clues).length>0;if(!T){v.word=secret();v.mine=S.clues[k]||null}}
@@ -268,7 +276,7 @@ const push=()=>{loc('host',{S,at:Date.now()});
    Los celus no se conectan entre sí: mandan mensajes cifrados por servidores públicos gratuitos (MQTT sobre WebSocket).
    Se usan varios a la vez, así alcanza con que ande uno. El anfitrión escucha en "/h" y cada invitado en su propio canal. */
 const SERVERS=window.PISTA_SERVERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt','wss://public:public@public.cloud.shiftr.io:443','wss://test.mosquitto.org:8081/mqtt'];
-const VER=4;
+const VER=5;
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const uid=()=>hex(crypto.getRandomValues(new Uint8Array(8)));
 const CID=uid(),DEV=loc('dev')||uid();loc('dev',DEV);
@@ -310,9 +318,9 @@ const enter=(pid,nm)=>{if(!pid||!nm)return {why:'Poné tu nombre.'};
     if(same)p=same;else{if(S.players.length>=MAX)return {why:'La sala está llena.'};p={k:++S.seq,name:nm};S.players.push(p)}p.pid=pid}
   p.on=true;return {k:p.k}};
 const remember=()=>{ses('role',{role:S?'host':'join',code});history.replaceState(null,'','#'+code)};
-const create=()=>{code=newCode();S={code,host:1,seq:1,players:[{k:1,pid:PID,name,on:true}],phase:'lobby',game:0,card:0,results:[],turn:0,deck:[],own:{},five:[],num:0,ban:[],clues:{},list:[],gone:false};
+const create=()=>{code=newCode();S={code,host:1,seq:1,players:[{k:1,pid:PID,name,on:true}],phase:'lobby',game:0,card:0,results:[],turn:0,decks:null,own:{},five:[],num:0,ban:[],clues:{},list:[],gone:false};
   mode='room';remember();serve();push()};
-const resume=()=>{S=loc('host').S;conns.clear();code=S.code;S.players.forEach(p=>p.on=p.k===S.host);P(S.host).pid=PID;name=P(S.host).name;mode='room';remember();serve();push()};
+const resume=()=>{S=loc('host').S;if(!S.decks)S.decks=freshDecks();conns.clear();code=S.code;S.players.forEach(p=>p.on=p.k===S.host);P(S.host).pid=PID;name=P(S.host).name;mode='room';remember();serve();push()};
 const saved=()=>{const h=loc('host');return h&&h.S&&Date.now()-h.at<432e5?h.S:null};
 
 /* Invitado */
@@ -339,7 +347,7 @@ setInterval(tick,2500);
 
 /* ===== Modo un solo celu: solo muestra listas de 5 palabras ===== */
 let solo=null;
-const soloGo=d=>{if(!solo)solo={deck:freshDeck(),past:[],i:-1};solo.i=Math.max(0,solo.i+d);if(!solo.past[solo.i])solo.past[solo.i]=five(solo,rnd(4)?null:ownTake(1)[0]);mode='solo';ses('role',{role:'solo',solo});draw()};
+const soloGo=d=>{if(!solo)solo={decks:freshDecks(),past:[],i:-1};solo.i=Math.max(0,solo.i+d);if(!solo.past[solo.i])solo.past[solo.i]=five(solo,rnd(4)?null:ownTake(1)[0]);mode='solo';ses('role',{role:'solo',solo});draw()};
 
 let lock=null;const awake=async()=>{try{if(mode!=='home'&&!document.hidden&&(!lock||lock.released))lock=await navigator.wakeLock?.request('screen')}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();awake()}});
@@ -352,7 +360,7 @@ const bug=k=>{const [a,b]=COL[(k-1)%COL.length],d=SH[(k-1)%SH.length],one=k%5===
   return `<svg viewBox="0 0 100 80" aria-hidden="true"><clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${a}"/><path d="M72 0H100V80H76Z" fill="${b}" clip-path="url(#${id})"/>${one?'<circle cx="48" cy="38" r="13" fill="#fff"/><circle cx="50" cy="40" r="6" fill="#2b1238"/>':'<circle cx="36" cy="38" r="9" fill="#fff"/><circle cx="62" cy="38" r="9" fill="#fff"/><circle cx="38" cy="39" r="4" fill="#2b1238"/><circle cx="64" cy="39" r="4" fill="#2b1238"/>'}<path d="M40 58q9 7 18 0" stroke="#2b1238" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`};
 const qr=()=>{if(!window.qrcode)return '';const q=qrcode(0,'M');q.addData(link());q.make();const n=q.getModuleCount();let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c} ${r}h1v1h-1z`;return `<svg viewBox="-2 -2 ${n+4} ${n+4}" role="img" aria-label="Código QR para entrar a la sala" shape-rendering="crispEdges"><path d="${d}" fill="#2b1238"/></svg>`};
 const crew=(v,kick)=>`<ul class="crew">${v.ps.map(p=>`<li class="${p.on?'':'off'}">${bug(p.k)}${esc(p.n)}${p.k===v.me?'<small>Sos vos</small>':p.on?'':'<small>Sin conexión</small>'}${kick&&p.k!==v.host?`<button data-a="kick" data-k="${p.k}" aria-label="Sacar a ${esc(p.n)}">Sacar</button>`:''}</li>`).join('')}</ul>`;
-const RULES=`<details id="rules"><summary>Cómo se juega</summary><ol><li>Es cooperativo: entre todos suman puntos con 13 cartas.</li><li>En cada carta, a uno le toca adivinar. Elige un número del 1 al 5 y los demás ven la palabra secreta.</li><li>Sin hablar, cada uno escribe una pista de una sola palabra.</li><li>Las pistas repetidas se anulan solas. Anulen también a mano las que sean casi iguales, como “bailar” y “baile”.</li><li>No valen la misma palabra, sus derivadas, traducciones ni palabras inventadas.</li><li>Quien adivina ve las pistas que quedaron y tiene un solo intento. También puede pasar.</li><li>Si acierta, suman 1 punto. Si pasa, no suman. Si falla, se juega una carta menos. Si era la última, pierden 1 punto.</li></ol><p><b>Con un solo celu:</b> muestra solo las 5 palabras. Las pistas las escriben en papel y los puntos los llevan ustedes.</p></details>`;
+const RULES=`<details id="rules"><summary>Cómo se juega</summary><ol><li>Es cooperativo: entre todos suman la mayor cantidad de puntos posible en 13 cartas.</li><li>En cada carta, a uno le toca adivinar. Elige un número del 1 al 5 y los demás ven la palabra secreta.</li><li>Sin hablar, cada uno escribe una pista de una sola palabra.</li><li>Las pistas repetidas se anulan solas. Anulen también a mano las que sean casi iguales, como “bailar” y “baile”.</li><li>No valen la misma palabra, sus derivadas, traducciones ni palabras inventadas.</li><li>Quien adivina ve las pistas que quedaron y tiene un solo intento. También puede pasar.</li><li>Los números 1 y 2 son palabras fáciles y valen 1 punto. El 3 y el 4 son medias y valen 2. El 5 es difícil o compuesta y vale 3.</li><li>Si acierta, suman los puntos de la palabra. Si pasa, no suman. Si falla, se juega una carta menos. Si era la última, pierden 1 punto.</li></ol><p><b>Con un solo celu:</b> muestra solo las 5 palabras. Las pistas las escriben en papel y los puntos los llevan ustedes.</p></details>`;
 const bar=v=>`<div class="bar"><span>Carta ${v.card} de ${v.tot} · ${v.sc} ${v.sc===1?'punto':'puntos'}</span><button data-a="dlg">Sala</button></div><div class="track" aria-hidden="true">${Array.from({length:v.tot},(_,i)=>`<i class="${i<v.card?'ok':''}"></i>`).join('')}</div>`;
 const names=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a.at(-1);
 const missing=v=>names(v.ps.filter(p=>!p.turn&&!p.done).map(p=>esc(p.n)));
@@ -370,7 +378,7 @@ ${inv?`<button class="go" name="go" value="inv">Entrar a la sala ${inv}</button>
 <div class="row"><div><label for="room">O entrá a una con su código</label><input id="room" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="4 letras"></div><button class="sec" style="min-height:56px" name="go" value="join">Entrar</button></div>`}</form>
 ${inv?'':'<button class="sec" data-a="solo">Jugar con un solo celu</button>'}
 ${inv?'<button class="alt" data-a="nohash">Crear otra sala o usar otro código</button>':''}${RULES}${small('Versión '+VER)}`,'home'+inv+err+(old?old.code:'')]},
-solo:()=>[`<div class="bar"><h2 style="flex:1">Lista ${solo.i+1}</h2><button data-a="solo-out">Salir</button></div><p>Que no la vea quien adivina.</p><ul class="list solo">${solo.past[solo.i].map((w,i)=>`<li><b>${i+1}</b><div>${esc(w)}</div></li>`).join('')}</ul><div class="push"><button class="go" data-a="solo">Continuar</button>${solo.i?'<button class="alt" data-a="solo-back">Volver a la lista anterior</button>':''}</div>`],
+solo:()=>[`<div class="bar"><h2 style="flex:1">Lista ${solo.i+1}</h2><button data-a="solo-out">Salir</button></div><p>Que no la vea quien adivina.</p><ul class="list solo">${solo.past[solo.i].map((w,i)=>`<li><b>${i+1}</b><div>${esc(w)}<small>${NAME[i]} · ${pts(PTS[i])}</small></div></li>`).join('')}</ul><div class="push"><button class="go" data-a="solo">Continuar</button>${solo.i?'<button class="alt" data-a="solo-back">Volver a la lista anterior</button>':''}</div>`],
 wait:()=>[`<h2>Conectando con la sala ${esc(code)}</h2><p>${up()?'Este celu ya está conectado. Falta que responda la sala.':'Buscando el servidor…'}</p>${tries>3?`<div class="word" style="text-align:left">${up()?`<p>La sala no responde todavía. Sigo probando. Revisen:</p><ol style="margin-top:8px"><li>Que el código sea ${esc(code)}.</li><li>Que quien creó la sala tenga el juego abierto en pantalla.</li><li>Que los dos tengan algún número de servidor en común, abajo de todo.</li><li>Que hayan recargado la página: todos tienen que tener la versión ${VER}.</li></ol>`:'<p>Este celu no llega al servidor. Revisá internet, o probá cambiando entre wifi y datos.</p>'}</div>`:''}<div class="push"><button class="alt" data-a="home">Cancelar</button>${small(stat())}</div>`],
 lobby:v=>{const need=MIN-v.ps.length;return [`<div class="bar"><h2 style="flex:1">${v.H?'Tu sala':'Ya estás adentro'}</h2><button data-a="leave">${v.H?'Cerrar':'Salir'}</button></div>
 <div class="code"><p>Código de la sala</p><b>${esc(v.code)}</b>${v.H?qr()+'<p>Escaneen con la cámara o entren con el link</p>':''}</div>
@@ -378,20 +386,20 @@ lobby:v=>{const need=MIN-v.ps.length;return [`<div class="bar"><h2 style="flex:1
 ${live('crew',crew(v,v.H))}
 ${v.H?`<details id="own-box"><summary>Sumar palabras de la familia</summary><label for="own">Separadas por coma</label><textarea id="own" placeholder="La quinta, tío Beto, el Falcon">${esc(loc('own')||'')}</textarea><p style="margin-top:8px">Aparecen mezcladas, en cartas al azar. Quedan guardadas solo en este celu.</p></details>`:''}
 <div class="push">${live('st',small(stat()))}${live('go',v.H?`<button class="go" data-a="start" ${need>0?'disabled':''}>${need>0?need===1?'Falta 1 para empezar':`Faltan ${need} para empezar`:`Empezar con ${v.ps.length} jugadores`}</button><p class="mid">No cierres esta pantalla: tu celu coordina la partida.</p>`:`<p class="mid">Esperando que ${esc(v.ps.find(p=>p.k===v.host)?.n||'')} empiece la partida.</p>`)}</div>`,'lobby'+v.code+v.H]},
-pick:v=>v.T?[bar(v)+`<h2>Te toca adivinar</h2><p>Elegí un número. Los demás van a ver la palabra secreta.</p><div class="five">${[1,2,3,4,5].map(i=>`<button data-a="pick" data-n="${i}" ${v.ban.includes(i)?'disabled':''}>${i}</button>`).join('')}</div>${v.ban.length?'<p>No conocían esa palabra. Elegí otro número.</p>':''}`]
- :[bar(v)+`<h2>Adivina ${esc(v.tn)}</h2><p>Está eligiendo un número. Que no te vea la pantalla.</p><ul class="list">${v.five.map((w,i)=>`<li class="${v.ban.includes(i+1)?'ban':''}"><b>${i+1}</b><div>${esc(w)}</div></li>`).join('')}</ul>`],
+pick:v=>v.T?[bar(v)+`<h2>Te toca adivinar</h2><p>Elegí un número. Cuanto más alto, más difícil la palabra y más puntos vale.</p><div class="five">${[1,2,3,4,5].map(i=>`<button data-a="pick" data-n="${i}" ${v.ban.includes(i)?'disabled':''} aria-label="${i}, ${NAME[i-1]}, ${pts(PTS[i-1])}">${i}<small>${NAME[i-1]} · ${pts(PTS[i-1])}</small></button>`).join('')}</div>${v.ban.length?'<p>No conocían esa palabra. Elegí otro número.</p>':''}`]
+ :[bar(v)+`<h2>Adivina ${esc(v.tn)}</h2><p>Está eligiendo un número. Que no te vea la pantalla.</p><ul class="list">${v.five.map((w,i)=>`<li class="${v.ban.includes(i+1)?'ban':''}"><b>${i+1}</b><div>${esc(w)}<small>${NAME[i]} · ${pts(PTS[i])}</small></div></li>`).join('')}</ul>`],
 write:v=>{const force=v.H&&v.any?`<button class="sec" data-a="force">Seguir sin esperar</button>`:'';
  if(v.T)return [bar(v)+`<h2>Elegiste el ${v.num}</h2><p>Los demás están escribiendo sus pistas.</p>${crew({...v,ps:v.ps.filter(p=>!p.turn&&p.done)},false)}<p>Falta ${missing(v)}.</p><div class="push">${force}</div>`];
  if(v.mine)return [bar(v)+word('La palabra secreta es',v.word)+`<div class="word"><p>Tu pista</p><p class="big">${esc(v.mine)}</p></div><p class="mid">Falta ${missing(v)}.</p><div class="push">${force}<button class="alt" data-a="edit">Cambiar mi pista</button></div>`];
- return [bar(v)+word('La palabra secreta es',v.word)+`<form id="f-clue"><div><label for="c0">Tu pista, en una sola palabra</label><input id="c0" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done"></div><p class="err" id="e-clue" role="alert"></p><button class="go">Mandar</button></form>${live('miss',`<p class="mid">Falta ${missing(v)}.</p>`)}<div class="push">${live('force',force)}<button class="alt" data-a="other" data-n="${v.num}">No la conocemos, que elija otra</button></div>`,'write'+v.card+v.num+v.word]},
+ return [bar(v)+word(`La palabra secreta es · ${NAME[v.num-1]}, ${pts(PTS[v.num-1])}`,v.word)+`<form id="f-clue"><div><label for="c0">Tu pista, en una sola palabra</label><input id="c0" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done"></div><p class="err" id="e-clue" role="alert"></p><button class="go">Mandar</button></form>${live('miss',`<p class="mid">Falta ${missing(v)}.</p>`)}<div class="push">${live('force',force)}<button class="alt" data-a="other" data-n="${v.num}">No la conocemos, que elija otra</button></div>`,'write'+v.card+v.num+v.word]},
 compare:v=>v.T?[bar(v)+`<h2>Ya casi</h2><p>Los demás están revisando las pistas repetidas.</p>`]
  :[bar(v)+`<h2>Revisen las pistas</h2><p>La palabra es <b>${esc(v.word)}</b>. Las iguales ya están anuladas. Anulen también las casi iguales y las que no valen.</p>${clues(v.list,true)}<div class="push"><button class="go" data-a="show">Mostrárselas a ${esc(v.tn)}</button></div>`],
 guess:v=>v.T?[bar(v)+`<h2>¿Qué palabra es?</h2>${v.list.length?`<ul class="signs">${v.list.map(o=>`<li>${bug(o.k)}<p>${esc(o.t)}<small>${esc(o.n)}</small></p></li>`).join('')}</ul>`:'<p>Se anularon todas las pistas. Podés arriesgar o pasar.</p>'}${v.lost&&v.list.length?`<p>${v.lost===1?'Se anuló 1 pista.':`Se anularon ${v.lost} pistas.`}</p>`:''}<form id="f-ans"><div><label for="ans">Tu respuesta. Tenés un solo intento</label><input id="ans" maxlength="40" autocomplete="off" spellcheck="false" enterkeyhint="done"></div><button class="go">Responder</button></form><button class="alt" data-a="pass">Paso</button>`,'guess'+v.card]
  :[bar(v)+word(`${esc(v.tn)} tiene que adivinar`,v.word)+`<p>Está viendo las pistas. No digan nada.</p>${clues(v.list)}`],
 judge:v=>v.T?[bar(v)+word('Dijiste',v.ans)+`<p class="mid">Los demás deciden si vale.</p>`]
  :[bar(v)+word(`${esc(v.tn)} dijo`,v.ans)+word('La palabra era',v.word)+`<p class="mid">¿Se lo dan por bueno?</p><div class="push"><button class="go" data-a="judge" data-ok="1">Vale, es lo mismo</button><button class="sec" data-a="judge" data-ok="0">No, falló</button></div>`],
-result:v=>[bar(v)+`<h2 class="mid" style="font-size:46px">${RES[v.res]}</h2>${word('La palabra era',v.word)}${v.ans&&v.res!=='ok'?`<p class="mid">${esc(v.tn)} dijo “${esc(v.ans)}”.</p>`:''}${clues(v.list)}${v.H?`<details><summary>Corregir el resultado</summary><div class="res">${Object.entries({ok:'Acertó',pass:'Pasó',bad:'Falló'}).map(([r,t])=>`<button data-a="fix" data-r="${r}">${t}</button>`).join('')}</div></details>`:''}<div class="push"><button class="go" data-a="next" data-card="${v.card}">${v.over?'Ver el puntaje final':'Siguiente carta'}</button></div>`],
-end:v=>[`<div class="bar"><h2 style="flex:1">Terminó la partida</h2><button data-a="dlg">Sala</button></div><div class="score pop">${v.sc}</div><p class="mid">de ${TOTAL} puntos posibles</p><h2 class="mid">${v.sc===13?'Perfecto. Se leen la mente.':v.sc>=11?'Tremendo equipo':v.sc>=8?'Muy bien, están conectados':v.sc>=5?'Bien, pero hay revancha':'Esto pide revancha ya'}</h2>${crew(v)}<div class="push">${v.H?'<button class="go" data-a="start">Otra partida</button><button class="alt" data-a="lobby">Volver a la sala</button>':'<p class="mid">Quien creó la sala puede arrancar otra.</p>'}</div>`]};
+result:v=>[bar(v)+`<h2 class="mid" style="font-size:46px">${RES[v.res]}</h2>${v.res==='ok'?`<p class="mid"><b>Suman ${pts(v.pts)}</b></p>`:v.res==='bad'?`<p class="mid"><b>${v.over?'Pierden 1 punto':'Se pierde una carta: quedan '+(v.tot-v.card)}</b></p>`:''}${word('La palabra era',v.word)}${v.ans&&v.res!=='ok'?`<p class="mid">${esc(v.tn)} dijo “${esc(v.ans)}”.</p>`:''}${clues(v.list)}${v.H?`<details><summary>Corregir el resultado</summary><div class="res">${Object.entries({ok:'Acertó',pass:'Pasó',bad:'Falló'}).map(([r,t])=>`<button data-a="fix" data-r="${r}">${t}</button>`).join('')}</div></details>`:''}<div class="push"><button class="go" data-a="next" data-card="${v.card}">${v.over?'Ver el puntaje final':'Siguiente carta'}</button></div>`],
+end:v=>[`<div class="bar"><h2 style="flex:1">Terminó la partida</h2><button data-a="dlg">Sala</button></div><div class="score pop">${v.sc}</div><p class="mid">${v.sc===1?"punto":"puntos"}. Acertaron ${v.hits} de ${v.tot} ${v.tot===1?"carta":"cartas"}.</p><h2 class="mid">${v.hits===13?'Perfecto. Se leen la mente.':v.hits>=11?'Tremendo equipo':v.hits>=8?'Muy bien, están conectados':v.hits>=5?'Bien, pero hay revancha':'Esto pide revancha ya'}</h2>${crew(v)}<div class="push">${v.H?'<button class="go" data-a="start">Otra partida</button><button class="alt" data-a="lobby">Volver a la sala</button>':'<p class="mid">Quien creó la sala puede arrancar otra.</p>'}</div>`]};
 const dlg=()=>{const v=view,d=$('#dlg');if(!v){d.close();return}d.innerHTML=`<div><div class="bar"><h2 style="flex:1">Sala ${esc(v.code)}</h2><button data-a="close">Volver</button></div><div class="code">${qr()}<p>Para sumar a alguien o volver a entrar</p></div><button class="sec" data-a="share">Compartir el link</button>${crew(v,v.H)}${v.H&&['pick','write','compare','guess'].includes(v.f)?`<button class="sec" data-a="skip">Saltear el turno de ${esc(v.tn)}</button>`:''}${small(stat())}${RULES.replace('id="rules"','')}<button class="alt" data-a="leave">${v.H?'Cerrar la sala para todos':'Salir de la partida'}</button></div>`};
 let last='';
 const draw=()=>{const app=$('#app'),s=mode!=='room'?mode:view?view.f:'wait';let [h,key]=V[s](view);
