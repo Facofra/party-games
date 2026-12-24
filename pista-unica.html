@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pista única</title>
+<meta name="description" content="Juego de palabras para jugar en familia, cada uno con su celu.">
+<meta property="og:title" content="Pista única"><meta property="og:description" content="Entrá y sumate a la partida con tu celu.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#ffc91f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a3fd0'/%3E%3Cpath d='M7 32V17a9 9 0 0 1 18 0v15z' fill='%23ffc91f'/%3E%3Ccircle cx='13' cy='17' r='2.5'/%3E%3Ccircle cx='20' cy='17' r='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--sun:#ffc91f;--ink:#2b1238;--pink:#ff4f6d;--blue:#2a3fd0;--soft:#fff1c2;--d:"Lilita One",Nunito,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sun);color:var(--ink);font:600 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body.guess{background:var(--blue);color:#fff}
+h1,h2,.big{font-family:var(--d);font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:46px}h2{font-size:34px;overflow-wrap:anywhere}p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+#app{min-height:100%;max-width:520px;margin:auto;padding:16px max(16px,env(safe-area-inset-right)) 22px max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:16px}
+.go{background:var(--ink);color:#fff;font-weight:800;font-size:19px;min-height:58px;width:100%;padding:8px 14px}
+.guess .go{background:var(--sun);color:var(--ink)}
+.sec{background:#fff;color:var(--ink);font-weight:800;width:100%;padding:8px 14px}
+.alt{background:transparent;font-weight:800;text-decoration:underline;text-underline-offset:4px;width:100%}
+.push{margin-top:auto;display:grid;gap:8px}.push:empty{display:none}
+.art{display:block;width:calc(100% + 32px);margin:-16px -16px 0}
+form{display:grid;gap:12px}label,.lab{font-weight:800;display:block}
+input,textarea{width:100%;min-height:56px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);padding:6px 14px;font-size:22px;font-weight:800;margin-top:5px}
+textarea{font-size:17px;min-height:96px;display:block;resize:vertical}
+input::placeholder,textarea::placeholder{color:#7d6b86;font-weight:600}
+#room{text-transform:uppercase}#room::placeholder{text-transform:none}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}.row button{width:auto;padding:0 22px}
+.err{color:#a3001f;font-weight:800}.guess .err{color:#ffd9df}.err:empty{display:none}
+details{background:var(--soft);color:var(--ink);border-radius:14px;padding:0 16px}details>:last-child{margin-bottom:16px}
+summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+ol{margin:0;padding:0 0 0 22px}ol li{margin-bottom:7px}
+.bar{display:flex;align-items:center;gap:8px;font-weight:800}.bar span{flex:1}
+.bar button{background:none;padding:0 4px;text-decoration:underline;text-underline-offset:4px;font-weight:800}
+.track{display:flex;gap:4px}.track i{flex:1;height:8px;border-radius:4px;background:#0003}.guess .track i{background:#fff5}
+.track i.ok{background:var(--ink)}.guess .track i.ok{background:var(--sun)}
+#net{position:sticky;top:0;z-index:5;background:var(--pink);color:var(--ink);font-weight:800;text-align:center;padding:8px 16px}#net:empty{display:none}
+.code{background:#fff;border-radius:22px;padding:14px;text-align:center;color:var(--ink)}
+.code b{display:block;font:400 64px/1.05 var(--d);letter-spacing:.08em}
+.code svg{display:block;width:min(52vw,190px);height:auto;margin:6px auto 0}
+.crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px 8px;list-style:none;margin:0;padding:0}
+.crew li{text-align:center;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.crew svg{display:block;width:74px;margin:0 auto 4px}.crew .off{opacity:.45}.crew small{display:block;font-size:14px;font-weight:600}
+.crew button{display:block;margin:auto;background:none;min-height:40px;text-decoration:underline;font-size:15px;padding:0 6px}
+.word{background:#fff;color:var(--ink);border-radius:18px;padding:18px 14px;text-align:center}
+.word .big{font-size:clamp(30px,10vw,48px);overflow-wrap:anywhere}
+.five{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.five button{grid-column:span 2;background:#fff;color:var(--blue);font:400 52px var(--d);min-height:104px;padding:0}
+.five button:nth-child(n+4){grid-column:span 3}
+.five small{display:block;font:800 14px/1.2 Nunito,sans-serif;color:var(--ink)}
+.list{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);border-radius:14px;padding:8px 14px;min-height:54px;font-size:20px;font-weight:800;overflow-wrap:anywhere}
+.list b{font:400 22px var(--d);background:var(--blue);color:#fff;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none}
+.list .ban{opacity:.45;text-decoration:line-through}
+.list div{flex:1;line-height:1.2}.list small{display:block;font-size:14px;font-weight:600}
+.solo li{min-height:74px;font-size:27px;line-height:1.15}.solo b{width:46px;height:46px;font-size:28px}
+.list button{background:var(--soft);font-size:16px;font-weight:800;padding:0 14px;flex:none}
+.list .x div span{text-decoration:line-through;text-decoration-color:var(--pink);text-decoration-thickness:5px}.list .x button{background:var(--pink)}
+.signs{display:grid;gap:4px;list-style:none;margin:0;padding:0}
+.signs li{position:relative;padding-top:44px}
+.signs svg{position:absolute;top:0;left:16px;width:74px}.signs li:nth-child(even) svg{left:auto;right:16px}
+.signs p{position:relative;background:#fff;color:var(--ink);border-radius:12px;text-align:center;padding:10px 12px;font:400 clamp(30px,10vw,46px)/1.1 var(--d);overflow-wrap:anywhere}
+.signs small{display:block;font:600 15px/1.2 Nunito,sans-serif}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.res button{background:#fff;color:var(--ink);font-weight:800;padding:0}
+.score{font:400 min(46vw,200px)/.9 var(--d);text-align:center}.mid{text-align:center}
+dialog{border:0;border-radius:22px;background:var(--soft);color:var(--ink);padding:18px;width:min(460px,calc(100% - 24px));max-height:88dvh;overflow:auto}
+dialog::backdrop{background:#2b1238b0}dialog>div{display:grid;gap:14px}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .35s cubic-bezier(.2,1.5,.5,1)}@keyframes pop{from{transform:scale(.8)}}}
+</style></head><body>
+<div id="net" role="status"></div>
+<main id="app"></main>
+<dialog id="dlg" aria-label="Sala"></dialog>
+<template id="art"><svg class="art" viewBox="0 0 400 236" role="img" aria-label="Cuatro personajes: tres muestran carteles con pistas, dos dicen Hueso y están tachados, y uno con los ojos tapados trata de adivinar">
+<rect width="400" height="236" fill="#2a3fd0"/><path d="M0 0H400V120Q200 40 0 120Z" fill="#3c53e6"/>
+<g stroke="#ffc91f" stroke-width="3" fill="none"><path d="M0 14Q200 62 400 14"/></g>
+<g fill="#ff4f6d"><path d="M40 22l26 5-16 22zM190 37l26 0-13 24zM332 27l26-5-9 26z"/></g><g fill="#ffc91f"><path d="M115 33l26 3-15 22zM262 36l26-3-11 25z"/></g>
+<path d="M0 206Q200 176 400 206V236H0Z" fill="#ffc91f"/>
+<g><path d="M18 212V150a42 42 0 0 1 84 0V212Z" fill="#ff8a3d"/><path d="M78 115a42 42 0 0 1 24 35V212H84Z" fill="#e36a20"/><circle cx="46" cy="138" r="9" fill="#fff"/><circle cx="74" cy="138" r="9" fill="#fff"/><circle cx="48" cy="139" r="4" fill="#2b1238"/><circle cx="76" cy="139" r="4" fill="#2b1238"/></g>
+<g><path d="M300 212V144l10-28 18 14h22l18-14 10 28V212Z" fill="#ff4f6d"/><path d="M368 116l10 28V212H358V128Z" fill="#d42f50"/><circle cx="325" cy="146" r="9" fill="#fff"/><circle cx="353" cy="146" r="9" fill="#fff"/><circle cx="323" cy="147" r="4" fill="#2b1238"/><circle cx="351" cy="147" r="4" fill="#2b1238"/></g>
+<g><path d="M110 206V124q0-30 33-30t33 30V206Z" fill="#8fe0f0"/><path d="M158 97q18 8 18 27V206H162Z" fill="#5bbfd6"/><path d="M143 94V78" stroke="#8fe0f0" stroke-width="5"/><circle cx="143" cy="75" r="7" fill="#ffc91f"/><circle cx="143" cy="126" r="13" fill="#fff"/><circle cx="145" cy="128" r="6" fill="#2b1238"/></g>
+<g><path d="M200 212V134a42 42 0 0 1 84 0V212Z" fill="#fff"/><path d="M262 99a42 42 0 0 1 22 35V212H266Z" fill="#d9dcf5"/><path d="M198 122Q242 136 286 122V142Q242 156 198 142Z" fill="#2b1238"/><path d="M284 126l18-8-4 14 8 10-22-2z" fill="#2b1238"/><path d="M230 168q12-8 24 0" stroke="#2b1238" stroke-width="4" fill="none" stroke-linecap="round"/><text x="242" y="88" font-family="Lilita One" font-size="44" fill="#ffc91f" text-anchor="middle">?</text></g>
+<g font-family="Lilita One" font-size="23" text-anchor="middle" fill="#2b1238">
+<g transform="rotate(-5 58 184)"><rect x="10" y="162" width="96" height="42" rx="6" fill="#fff"/><text x="58" y="191">Hueso</text><path d="M18 196L98 170" stroke="#ff4f6d" stroke-width="6" stroke-linecap="round"/></g>
+<g transform="rotate(3 146 188)"><rect x="106" y="168" width="86" height="40" rx="6" fill="#fff"/><text x="149" y="196">Ladra</text></g>
+<g transform="rotate(5 340 186)"><rect x="292" y="165" width="96" height="42" rx="6" fill="#fff"/><text x="340" y="194">Hueso</text><path d="M300 199L380 173" stroke="#ff4f6d" stroke-width="6" stroke-linecap="round"/></g></g></svg></template>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js" integrity="sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
+<script>{
+/* ===== PALABRAS: separadas por coma. Se pueden agregar, sacar o mover de nivel. =====
+   Números 1 y 2: fáciles (1 punto). 3 y 4: medias (2 puntos). 5: difíciles y compuestas (3 puntos). */
+const list=t=>t.split(/[,\n]/).map(w=>w.trim()).filter(Boolean);
+const FACILES=list(`asado,mate,empanada,alfajor,milanesa,pizza,helado,sandía,banana,limón,naranja,frutilla,uva,pera,manzana,tomate,papa,zanahoria,queso,huevo,pan
+chocolate,caramelo,chupetín,chicle,torta,flan,churro,galletita,pochoclo,café,vino,cerveza,jugo,agua,hielo,leche,sal,azúcar,miel,mayonesa,kétchup
+fideos,arroz,ensalada,sopa,pancho,hamburguesa,pescado,pollo,sushi,yerba,perro,gato,caballo,burro,vaca,toro,oveja,chancho,gallina,gallo,pollito,pato
+elefante,jirafa,león,tigre,mono,oso,pingüino,ballena,tiburón,delfín,pulpo,cangrejo,tortuga,víbora,sapo,rana,mariposa,abeja,hormiga,araña,mosca
+mosquito,piojo,cucaracha,caracol,murciélago,búho,loro,paloma,águila,conejo,ratón,ardilla,canguro,camello,cebra,dinosaurio,dragón,unicornio,playa
+montaña,río,lago,mar,ola,isla,desierto,selva,bosque,volcán,nieve,lluvia,tormenta,rayo,trueno,viento,arcoíris,nube,sol,luna,estrella,planeta,fuego,humo
+arena,piedra,oro,diamante,flor,rosa,girasol,árbol,hoja,cactus,pasto,escuela,hospital,aeropuerto,estadio,cancha,cine,museo,biblioteca,supermercado
+farmacia,banco,cárcel,castillo,iglesia,cementerio,hotel,plaza,zoológico,circo,gimnasio,kiosco,panadería,heladería,granja,faro,puente,túnel,edificio
+casa,carpa,ascensor,escalera,cocina,baño,patio,techo,puerta,ventana,pileta,Argentina,Brasil,Italia,Egipto,China,Japón,París,auto,colectivo,bicicleta
+moto,tren,subte,avión,helicóptero,barco,cohete,taxi,ambulancia,tractor,camión,semáforo,rueda,volante,médico,maestra,bombero,policía,cocinero,mozo
+payaso,mago,astronauta,pirata,rey,reina,princesa,príncipe,presidente,cantante,pintor,piloto,árbitro,arquero,bruja,vampiro,fantasma,zombie,robot,sirena
+ninja,momia,extraterrestre,monstruo,esqueleto,superhéroe,ladrón,abuela,abuelo,mamá,hermano,bebé,novia,familia,fútbol,gol,penal,pelota,arco,tenis
+básquet,boxeo,natación,ajedrez,truco,dado,muñeca,hamaca,tobogán,guitarra,piano,batería,violín,trompeta,flauta,micrófono,tango,libro,cuaderno,diario
+lápiz,tijera,martillo,clavo,llave,candado,timbre,lámpara,linterna,vela,fósforo,paraguas,reloj,espejo,almohada,cama,silla,mesa,sillón,heladera,horno
+microondas,escoba,jabón,toalla,inodoro,ducha,peine,perfume,termómetro,plato,vaso,taza,cuchara,cuchillo,tenedor,olla,sartén,botella,mochila,valija
+billetera,moneda,billete,regalo,mapa,espada,corona,remera,camisa,vestido,pantalón,zapato,zapatilla,bota,ojota,sombrero,gorra,bufanda,guante,anteojos
+anillo,collar,tatuaje,botón,piyama,disfraz,máscara,chupete,pañal,televisor,computadora,celular,radio,auriculares,internet,corazón,nariz,oreja,ojo,boca
+diente,lengua,mano,dedo,uña,panza,ombligo,pierna,rodilla,pie,bigote,barba,pelo,hueso,sangre,cumpleaños,casamiento,Navidad,Carnaval,vacaciones,verano
+invierno,risa,llanto,abrazo,beso`);
+const MEDIAS=list(`choripán,ñoquis,locro,medialuna,fernet,melón,ananá,mandarina,pomelo,durazno,ciruela,kiwi,cereza,palta,ajo,cebolla,batata,zapallo,zapallito,berenjena
+morrón,choclo,lechuga,espinaca,brócoli,arvejas,lentejas,porotos,garbanzo,aceituna,hongo,tostada,manteca,mermelada,turrón,budín,tarta,gelatina,factura
+bizcochito,panqueque,maní,cortado,té,sidra,soda,gaseosa,licuado,yogur,crema,pimienta,mostaza,aceite,chimichurri,morcilla,chorizo,salame,jamón,picada
+costilla,puchero,guiso,polenta,canelones,ravioles,tuco,puré,sánguche,tortilla,atún,bondiola,bombilla,pastelito,submarino,ternero,cabra,pavo,puma,foca
+orca,calamar,camarón,medusa,yacaré,lagartija,iguana,camaleón,avispa,alacrán,pulga,grillo,luciérnaga,lechuza,canario,gaviota,cóndor,flamenco,ñandú
+avestruz,carpincho,llama,zorro,lobo,liebre,hámster,erizo,castor,rinoceronte,hipopótamo,cachorro,cerro,cascada,cueva,pampa,campo,granizo,niebla,huracán
+terremoto,inundación,cometa,eclipse,barro,charco,plata,margarita,jazmín,pino,palmera,raíz,semilla,yuyo,maceta,amanecer,atardecer,sombra,universidad
+teatro,librería,almacén,verdulería,carnicería,ferretería,veterinaria,juguetería,shopping,feria,correo,palacio,camping,peluquería,pizzería,parrilla
+boliche,bar,restaurante,gomería,taller,fábrica,puerto,autopista,ruta,esquina,vereda,rancho,cabaña,balcón,living,dormitorio,terraza,garaje,sótano,pared
+piso,reja,pelopincho,Uruguay,Chile,Paraguay,México,Cuba,España,Francia,Alemania,Inglaterra,Rusia,Grecia,India,Australia,Roma,Venecia,Hollywood,Miami
+Córdoba,Rosario,Mendoza,Salta,Jujuy,Tucumán,Patagonia,Bariloche,Ushuaia,Caminito,Obelisco,Aconcagua,Antártida,África,pirámide,rueditas,monopatín,skate
+rollers,tranvía,avioneta,paracaídas,velero,lancha,canoa,kayak,crucero,ovni,remís,patrullero,autobomba,camioneta,trineo,freno,bocina,baúl,nafta,motor
+casco,multa,grúa,boleto,pasaporte,enfermera,dentista,veterinario,directora,detective,panadero,carnicero,verdulero,kiosquero,heladero,almacenero
+malabarista,trapecista,cowboy,gaucho,soldado,abogado,juez,fotógrafo,actor,bailarina,albañil,plomero,electricista,carpintero,mecánico,jardinero
+peluquero,portero,cartero,cajera,colectivero,taxista,camionero,azafata,marinero,bañero,buzo,hincha,duende,hada,gigante,turista,millonario,tía,primo
+sobrino,nieto,suegra,mellizos,vecino,red,botines,silbato,Mundial,pádel,vóley,rugby,hockey,karate,judo,patín,esquí,snowboard,surf,pesca,golf,bowling
+metegol,pool,dardos,damas,chinchón,dominó,bingo,ruleta,escondidas,mancha,rayuela,elástico,bolita,figuritas,trompo,barrilete,yoyó,rompecabezas,títere
+peluche,plastilina,burbuja,subibaja,calesita,videojuego,yoga,pesas,medalla,trofeo,acordeón,saxofón,bombo,maraca,triángulo,cumbia,rock,ópera,ballet
+murga,karaoke,recital,orquesta,coro,disco,DJ,carpeta,revista,historieta,diccionario,birome,fibra,sacapuntas,regla,cartuchera,plasticola,clip,pizarrón
+tiza,guardapolvo,recreo,examen,tarea,campana,bandera,tornillo,serrucho,destornillador,pinza,hacha,pala,carretilla,manguera,regadera,balde,pincel
+rodillo,soga,nudo,cadena,llavero,enchufe,cable,lamparita,encendedor,pila,colchón,frazada,sábana,cuna,reposera,alfombra,cortina,percha,cajón,florero
+cuadro,freezer,tostadora,licuadora,pava,termo,lavarropas,plancha,aspiradora,palita,secador,esponja,shampoo,bidet,bañadera,canilla,desodorante
+maquillaje,afeitadora,curita,venda,algodón,pastilla,vacuna,ventilador,estufa,chimenea,alarma,copa,jarra,cucharón,cucharita,asadera,abrelatas
+sacacorchos,tapa,tupper,mantel,servilleta,repasador,sorbete,heladerita,canasta,bolsa,cartera,dólar,cheque,sobre,buzón,paquete,moño,piñata,balanza,lupa
+brújula,ancla,escudo,lanza,cañón,armadura,pañuelo,jaula,pecera,correa,cucha,herradura,montura,lazo,poncho,alpargata,boina,pulóver,chaleco,campera
+tapado,saco,corbata,traje,pollera,jean,calza,jogging,short,bermuda,malla,bikini,calzoncillo,bombacha,corpiño,media,pantufla,cordón,cinturón,vincha
+aros,pulsera,piercing,bolsillo,cierre,aguja,hilo,lana,delantal,peluca,antifaz,uniforme,mamadera,babero,cochecito,sonajero,notebook,mouse,teclado
+pantalla,impresora,pendrive,selfie,wifi,contraseña,mail,videollamada,emoji,meme,sticker,virus,dron,satélite,telescopio,microscopio,calculadora,cerebro
+pulmón,estómago,ceja,labio,muela,garganta,cuello,hombro,brazo,puño,espalda,cintura,cola,codo,trenza,rulos,pelado,piel,lunar,peca,grano,músculo,lágrima
+baba,moco,pesebre,brindis,Pascua,Halloween,siesta,picnic,fogón,otoño,primavera,lunes,domingo,amor,odio,miedo,alegría,tristeza,enojo,sueño,pesadilla
+secreto,mentira,suerte,silencio,ruido,hambre,sed,calor,frío,dolor,celos,orgullo,fama,magia,tiempo,futuro,pasado,paz,guerra,mudanza,viaje,incendio
+choque,apagón,robo,tesoro,laberinto,adivinanza,chiste,poema,cuento,receta,película,telenovela,noticiero,autógrafo,propina,apodo,firma,aplauso,silbido
+grito,estornudo,bostezo,ronquido,hipo,eructo,cosquillas,mareo,resfrío,fiebre,alergia,tos,dieta,caída,empujón,cachetada,patada,salto,carrera,baile,fila
+zurdo,DNI,infinito,cero,círculo,espiral,rojo`);
+const DIFICILES=list(`dulce de leche,fainá,acelga,remolacha,huevo frito,pan rallado,pan dulce,arroz con leche,garrapiñada,algodón de azúcar,orégano,salsa golf,vinagre
+provoleta,matambre,vacío,achura,humita,tamal,ensalada rusa,vitel toné,papas fritas,sánguche de miga,tereré,mate cocido,torta frita,chipá,pavo real
+yaguareté,oso panda,lobo marino,estrella de mar,caballito de mar,garrapata,bicho bolita,vaquita de San Antonio,lombriz,babosa,hornero,gorrión,guanaco
+vicuña,zorrino,mulita,oso hormiguero,perezoso,surubí,dorado,piraña,trucha,sierra,arroyo,laguna,glaciar,sudestada,sequía,luna llena,estrella fugaz
+ceniza,petróleo,ceibo,jacarandá,ombú,sauce,eucalipto,trébol,espina,enredadera,horizonte,rocío,escarcha,jardín de infantes,terminal,estación,comisaría
+convento,parque de diversiones,estación de servicio,estancia,tambo,galpón,muelle,peaje,rotonda,callejón,barrio,departamento,rascacielos,quincho
+escalera mecánica,altillo,pasillo,persiana,medianera,sala de espera,vestuario,embajada,laboratorio,obra en construcción,Estados Unidos,Qatar
+Nueva York,Río de Janeiro,Punta del Este,Buenos Aires,Misiones,Mar del Plata,Villa Carlos Paz,La Boca,Casa Rosada,Plaza de Mayo,Teatro Colón
+avenida Corrientes,Cataratas del Iguazú,Perito Moreno,Tren a las Nubes,Islas Malvinas,Amazonas,Polo Norte,Torre Eiffel,Muralla China,Coliseo
+Estatua de la Libertad,parada de colectivo,globo aerostático,ala delta,bote salvavidas,casa rodante,carreta,patente,limpiaparabrisas,espejo retrovisor
+cinturón de seguridad,bache,embotellamiento,estacionamiento,cirujano,psicólogo,preceptor,espía,científico,granadero,diputado,escribano,contador
+periodista,locutor,modelo,influencer,escultor,escritor,arquitecto,ingeniero,gasista,modista,sereno,cadete,director técnico,relator,hombre lobo,samurái
+gladiador,ogro,villano,rehén,náufrago,jubilado,hippie,monja,cura,Papá Noel,Reyes Magos,Ratón Pérez,cuñado,yerno,padrino,ahijado,amigo invisible
+mejor amigo,ex,tocayo,fútbol cinco,tiro libre,tarjeta roja,córner,hinchada,superclásico,Copa América,alargue,empate,VAR,polo,atletismo,maratón
+gimnasia artística,buceo,caña de pescar,ping pong,escoba de quince,lotería,quiniela,casino,generala,tutti frutti,ta te ti,ahorcado,dígalo con mímica
+piedra papel o tijera,trepadora,sortija,montaña rusa,vuelta al mundo,tren fantasma,autitos chocadores,cama elástica,castillo inflable,pistola de agua
+bombita de agua,joystick,abdominales,Juegos Olímpicos,podio,guitarra criolla,bandoneón,armónica,redoblante,platillos,pandereta,parlante,milonga
+folklore,chacarera,zamba,malambo,cuarteto,reguetón,himno nacional,serenata,casete,pogo,enciclopedia,resaltador,goma de borrar,compás,abrochadora
+cinta scotch,chinche,boletín,machete,acto escolar,viaje de egresados,diploma,escarapela,tuerca,agujereadora,llave inglesa,alicate,rastrillo,alambre
+cerradura,portero eléctrico,velador,cargador,reloj despertador,reloj de arena,acolchado,cucheta,silla mecedora,mesa ratona,sofá cama,banco de plaza
+hamaca paraguaya,placard,estante,portarretratos,adorno,imán de heladera,hornalla,batidora,pava eléctrica,tender,broche,trapo de piso,detergente
+lavandina,papel higiénico,desagüe,destapacaños,cepillo de dientes,pasta dental,hilo dental,secador de pelo,hebilla,colita de pelo,lápiz labial,esmalte
+crema solar,jarabe,yeso,muletas,silla de ruedas,aire acondicionado,salamandra,garrafa,matafuego,olla a presión,espumadera,colador,rallador
+palo de amasar,corcho,escarbadientes,sifón,damajuana,cantimplora,changuito,tacho de basura,riñonera,monedero,tarjeta de crédito,caja fuerte,alcancía
+factura de luz,estampilla,guirnalda,vela de cumpleaños,souvenir,cinta métrica,arco y flecha,cetro,bola de cristal,varita mágica,galera,rebenque
+boleadoras,facón,buzo con capucha,piloto de lluvia,smoking,vestido de novia,bota de lluvia,taco aguja,tiradores,gorro de lana,anteojos de sol
+lentes de contacto,alfiler de gancho,control remoto,teléfono público,contestador,antena,cámara de fotos,filmadora,audio de WhatsApp
+grupo de la familia,hashtag,seguidor,hacker,inteligencia artificial,cajero automático,código QR,riñón,hígado,pestaña,muela de juicio,dedo gordo
+tobillo,talón,patilla,flequillo,rodete,canas,arruga,cicatriz,quinceañera,bautismo,despedida de soltero,luna de miel,divorcio,velorio
+arbolito de Navidad,Nochebuena,Año Nuevo,fuegos artificiales,huevo de Pascua,Día de la Madre,Día del Amigo,Día de la Primavera,25 de Mayo
+fin de semana largo,feriado,sobremesa,previa,medianoche,mediodía,amor a primera vista,insomnio,sonámbulo,chisme,mala suerte,cábala,mufa,memoria,olvido
+vergüenza,envidia,paciencia,vagancia,apuro,aburrimiento,nostalgia,coraje,infancia,vejez,libertad,justicia,deuda,inflación,sueldo,aguinaldo,descuento
+oferta,corte de luz,persecución,paro,piquete,elecciones,herencia,trampa,eco,trabalenguas,piropo,leyenda,película de terror,dibujito animado,propaganda
+alfombra roja,huella digital,apretón de manos,guiño,susurro,ayuno,empacho,resaca,tropezón,pellizco,trencito,turno,ensayo,tortícolis,trámite,fotocopia
+reunión de consorcio,expensas,horóscopo,signo zodiacal,tarot,gato negro,trébol de cuatro hojas,invisible,trece,celeste y blanco`);
+const LV=[FACILES,MEDIAS,DIFICILES],W=LV.flat();
+const LEVEL=[0,0,1,1,2],PTS=[1,1,2,2,3],NAME=['Fácil','Fácil','Media','Media','Difícil'];
+const pts=n=>n===1?'1 punto':n+' puntos';
+
+/* ===== Utilidades ===== */
+const TOTAL=13,MIN=2,MAX=10,CH='BCDFGJKLMNPRSTVXZ';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>String(s).normalize('NFC').toLowerCase().replace(/ñ/g,'#').normalize('NFD').replace(/[^a-z0-9#]/g,'');
+const canon=s=>{const n=norm(s);return n.length>3?n.replace(/s$/,'').replace(/e$/,''):n}; // junta singular y plural
+const bare=s=>String(s).trim().replace(/^(el|la|los|las|un|una)\s+/i,'');
+const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const store=(b,k,v)=>{try{if(v===undefined)return JSON.parse(b().getItem('pista-'+k));if(v===null)b().removeItem('pista-'+k);else b().setItem('pista-'+k,JSON.stringify(v))}catch{}return null};
+const loc=(k,v)=>store(()=>localStorage,k,v),ses=(k,v)=>store(()=>sessionStorage,k,v);
+const badClue=(c,word)=>{c=String(c).trim();const n=norm(c);
+  if(!n)return 'Escribí tu pista.';if(/\s/.test(c))return 'Tiene que ser una sola palabra.';if(c.length>24)return 'Es demasiado larga.';
+  for(const p of [word,...word.split(' ').filter(x=>x.length>3)]){const w=norm(p);if(canon(c)===canon(p)||w.length>4&&n.startsWith(w)||n.length>4&&w.startsWith(n))return 'Se parece demasiado a la palabra secreta. Probá con otra.'}
+  return ''};
+const link=()=>location.href.split('#')[0]+'#'+code;
+const PID=ses('pid')||Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');ses('pid',PID);
+
+/* ===== Estado local ===== */
+let mode='home',code='',name=loc('name')||'',err='',view=null,online=false,tries=0;
+let S=null;                               // S: la partida, solo en el celu anfitrión
+const conns=new Map();                    // anfitrión: k -> {cid,last,sent,q}
+
+/* ===== Reglas de la partida: corre solo en el celu anfitrión ===== */
+const P=k=>S.players.find(p=>p.k===k);
+const tally=()=>{let tot=TOTAL,sc=0,hits=0;S.results.forEach((o,i)=>{const r=o&&o.r||o,p=o&&o.p||1;if(r==='ok'){sc+=p;hits++}if(r==='bad'){if(i+1>=tot)sc=Math.max(0,sc-1);else tot--}});return {tot,sc,hits}};
+// Las palabras ya usadas se recuerdan en este celu, para no repetir hasta gastar casi toda la lista.
+// Un mazo por nivel. Las palabras ya usadas se recuerdan en este celu, para no repetir hasta gastar casi todo el nivel.
+const freshDecks=()=>{let used=new Set(loc('used')||[]);return LV.map(l=>{let d=l.filter(w=>!used.has(w));if(d.length<40){used=new Set([...used].filter(w=>!l.includes(w)));loc('used',[...used]);d=l}return mix(d)})};
+const five=(o,own)=>{if(!o.decks)o.decks=freshDecks();const out=[],at=own?2+rnd(2):-1;
+  LEVEL.forEach((lv,i)=>{if(i===at)return out.push(own);let w;do{if(!o.decks[lv].length)o.decks[lv]=mix(LV[lv]);w=o.decks[lv].pop()}while(out.includes(w)||w===own);out.push(w)});
+  loc('used',[...(loc('used')||[]),...out].slice(-W.length));return out};
+// Palabras de la familia: cada una sale una vez, en cartas al azar. Cuando ya salieron todas, descansan una partida.
+const ownList=()=>[...new Set((loc('own')||'').split(/[,\n]/).map(x=>x.trim().slice(0,40)).filter(Boolean))];
+const ownTake=n=>{const all=ownList(),u=new Set(loc('ownused')||[]),l=mix(all.filter(w=>!u.has(w))).slice(0,n);loc('ownused',l.length?[...u,...l]:[]);return l};
+const draw5=()=>{const w=S.own[S.card];delete S.own[S.card];return five(S,w)};
+const newGame=()=>{S.decks=freshDecks();S.own={};const at=mix(Array.from({length:TOTAL},(_,i)=>i+1));ownTake(TOTAL).forEach((w,i)=>S.own[at[i]]=w);
+  S.game++;S.results=[];S.card=0;S.over=false;newCard(S.players[(S.game-1)%S.players.length].k)};
+const newCard=k=>{S.card++;deal(k)};
+const deal=k=>{Object.assign(S,{phase:'pick',turn:k,five:draw5(),num:0,ban:[],clues:{},list:[],ans:'',res:''})};
+const after=k=>{const a=S.players,i=a.findIndex(p=>p.k===k);for(let j=1;j<=a.length;j++){const p=a[(i+j)%a.length];if(p.on)return p.k}return a[(i+1)%a.length].k};
+const givers=()=>S.players.filter(p=>p.k!==S.turn);
+const secret=()=>S.five[S.num-1];
+const toCompare=()=>{const l=[];for(const p of givers())if(S.clues[p.k])l.push({k:p.k,n:p.name,t:S.clues[p.k],x:false});
+  const c={};l.forEach(o=>{const q=canon(o.t);c[q]=(c[q]||0)+1});l.forEach(o=>o.x=c[canon(o.t)]>1);S.list=l;S.phase=givers().length<2?'guess':'compare'};
+const allIn=()=>{if(S.phase==='write'&&givers().length&&givers().every(p=>S.clues[p.k]))toCompare()};
+const finish=r=>{S.results[S.card-1]={r,p:PTS[S.num-1]||1};S.res=r;S.phase='result'};
+const remove=k=>{const p=P(k);if(!p||k===S.host)return;const next=S.turn===k?after(k):0;S.players=S.players.filter(q=>q.k!==k);const c=conns.get(k);if(c){conns.delete(k);tell(c.cid,{t:'no',why:'Saliste de la sala.'})}
+  if(S.phase==='lobby'||S.phase==='end')return;if(next&&S.phase!=='result')deal(next);else{if(next)S.turn=next,S.gone=true;delete S.clues[k];allIn()}};
+const act=(k,m)=>{ // k: quién lo pide. Todo se valida acá.
+  const p=P(k);if(!p||!m)return;const T=k===S.turn,H=k===S.host,f=S.phase;
+  switch(m.a){
+  case 'start':if(H&&(f==='lobby'||f==='end')&&S.players.length>=MIN)newGame();break;
+  case 'lobby':if(H&&f==='end')S.phase='lobby';break;
+  case 'pick':if(T&&f==='pick'&&[1,2,3,4,5].includes(m.n)&&!S.ban.includes(m.n)){S.num=m.n;S.clues={};S.phase='write'}break;
+  case 'other':if(!T&&f==='write'&&m.n===S.num){S.ban.push(S.num);if(S.ban.length>4)S.ban=[];S.num=0;S.clues={};S.phase='pick'}break;
+  case 'clue':if(!T&&f==='write'){const c=String(m.c||'').trim();if(!badClue(c,secret())){S.clues[k]=c;allIn()}}break;
+  case 'edit':if(!T&&f==='write')delete S.clues[k];break;
+  case 'force':if(H&&f==='write'&&Object.keys(S.clues).length)toCompare();break;
+  case 'x':if(!T&&f==='compare'&&S.list[m.i])S.list[m.i].x=!!m.x;break;
+  case 'show':if(!T&&f==='compare')S.phase='guess';break;
+  case 'ans':if(T&&f==='guess'&&norm(m.t||'')){S.ans=String(m.t).trim().slice(0,40);if(canon(bare(S.ans))===canon(bare(secret())))finish('ok');else S.phase='judge'}break;
+  case 'pass':if(T&&f==='guess')finish('pass');break;
+  case 'judge':if(!T&&f==='judge')finish(m.ok?'ok':'bad');break;
+  case 'fix':if(H&&f==='result'&&['ok','pass','bad'].includes(m.r))finish(m.r);break;
+  case 'next':if(f==='result'&&m.card===S.card){if(S.card>=tally().tot)S.phase='end';else{const n=S.gone&&P(S.turn)?S.turn:after(S.turn);S.gone=false;newCard(n)}}break;
+  case 'skip':if(H&&['pick','write','compare','guess'].includes(f))deal(after(S.turn));break;
+  case 'kick':if(H)remove(m.k);break;
+  case 'bye':remove(k);break;
+  default:return}
+  push()};
+const viewFor=k=>{const T=k===S.turn,f=S.phase,t=tally(),tp=P(S.turn);
+  const v={code:S.code,f,me:k,host:S.host,H:k===S.host,T,tn:tp?tp.name:'',card:S.card,tot:t.tot,sc:t.sc,hits:t.hits,pts:PTS[S.num-1]||0,
+    ps:S.players.map(p=>({k:p.k,n:p.name,on:p.on,turn:f!=='lobby'&&f!=='end'&&p.k===S.turn,done:f==='write'&&!!S.clues[p.k]}))};
+  if(f==='pick'){v.ban=S.ban;if(!T)v.five=S.five}
+  if(f==='write'){v.num=S.num;v.any=Object.keys(S.clues).length>0;if(!T){v.word=secret();v.mine=S.clues[k]||null}}
+  if(f==='compare'&&!T){v.word=secret();v.list=S.list}
+  if(f==='guess'){if(T){v.list=S.list.filter(o=>!o.x);v.lost=S.list.length-v.list.length}else{v.word=secret();v.list=S.list}}
+  if(f==='judge'){v.ans=S.ans;if(!T)v.word=secret()}
+  if(f==='result'){v.word=secret();v.ans=S.ans;v.res=S.res;v.list=S.list;v.over=S.card>=t.tot}
+  return v};
+const push=()=>{loc('host',{S,at:Date.now()});
+  for(const p of S.players){if(p.k===S.host)continue;const c=conns.get(p.k);if(!c)continue;const v=viewFor(p.k),j=JSON.stringify(v);if(j!==c.sent){c.sent=j;c.q=seq=Math.max(seq+1,Date.now());tell(c.cid,{t:'v',v,q:c.q})}}
+  view=viewFor(S.host);draw()};
+
+/* ===== Conexión =====
+   Los celus no se conectan entre sí: mandan mensajes cifrados por servidores públicos gratuitos (MQTT sobre WebSocket).
+   Se usan varios a la vez, así alcanza con que ande uno. El anfitrión escucha en "/h" y cada invitado en su propio canal. */
+const SERVERS=window.PISTA_SERVERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt','wss://public:public@public.cloud.shiftr.io:443','wss://test.mosquitto.org:8081/mqtt'];
+const VER=6;
+const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+const uid=()=>hex(crypto.getRandomValues(new Uint8Array(8)));
+const CID=uid(),DEV=loc('dev')||uid();loc('dev',DEV);
+let net=null,seq=0,lastQ=0;
+const up=()=>net?net.links.filter(l=>l.ready).length:0;
+const stat=()=>`Versión ${VER}. Servidores: ${net&&up()?net.links.map((l,i)=>l.ready?i+1+(l.eco?'':'?'):0).filter(Boolean).join(', '):'ninguno'} (${up()} de ${SERVERS.length})${net&&net.fail?'. Error: '+esc(net.fail):''}`;
+const small=h=>`<p class="mid" style="font-size:14px">${h}</p>`;
+const shut=n=>{if(n){n.dead=true;n.links.forEach(l=>{try{l.end(true)}catch{}})}};
+const openNet=(...a)=>openNet2(...a).catch(e=>{console.error(e);if(net)net.fail=String(e.message||e);draw()});
+const openNet2=async(sub,got,ready)=>{shut(net);if(!window.mqtt)return;
+  const n=net={links:[],dead:false,seen:new Set(),line:Promise.resolve(),c:code};
+  const te=new TextEncoder(),raw=await crypto.subtle.importKey('raw',te.encode('party-games:'+code),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode('pista-unica'),iterations:50000},raw,512);
+  n.key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);n.base='party-games/'+hex(bits.slice(32,48));
+  if(n.dead)return;if(!net||net!==n)return;
+  n.links=SERVERS.map(u=>{const l=mqtt.connect(u,{clientId:'pg'+uid(),clean:true,keepalive:20,reconnectPeriod:3000,connectTimeout:9000,resubscribe:false,queueQoSZero:false});
+    l.on('connect',()=>l.subscribe(n.base+sub,e=>{if(e||n.dead)return;l.ready=true;l.publish(n.base+sub,'eco');ready();draw()}));
+    l.on('close',()=>{if(l.ready&&!n.dead){l.ready=false;draw()}});l.on('error',()=>{});
+    l.on('message',async(_,b)=>{if(b.length===3){l.eco=true;draw();return}try{b=new Uint8Array(b);const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},n.key,b.slice(12))));
+      if(n.dead||n.seen.has(o.i))return;n.seen.add(o.i);if(n.seen.size>2000)n.seen=new Set([...n.seen].slice(-500));got(String(o.f),o.m)}catch(e){if(e.name!=='OperationError')console.error(e)}});
+    return l})};
+const post=(to,m)=>{const n=net;if(!n||!n.key)return;const t=JSON.stringify({i:uid(),f:CID,m});
+  n.line=n.line.then(async()=>{const iv=crypto.getRandomValues(new Uint8Array(12)),e=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},n.key,new TextEncoder().encode(t))),b=new Uint8Array(12+e.length);b.set(iv);b.set(e,12);
+    n.links.forEach(l=>{if(l.ready&&l.connected)l.publish(n.base+to,mqtt.Buffer?mqtt.Buffer.from(b):b)})}).catch(()=>{})};
+const tell=(cid,m)=>post('/c/'+cid,m),ask=m=>post('/h',m);
+
+/* Anfitrión */
+const newCode=()=>Array.from({length:4},()=>CH[rnd(CH.length)]).join('');
+const serve=()=>{const at=Date.now();openNet('/h',(f,m)=>{if(!S||!m)return;
+    if(m.t==='claim'){if(f!==CID&&m.dev===DEV&&m.at>at){shut(net);net=S=null;conns.clear();ses('role',null);mode='home';view=null;err='Abriste tu sala en otra pestaña. Seguí desde ahí.';draw()}return}
+    if(m.t==='hi'){const z=enter(String(m.pid||''),String(m.name||'').trim().slice(0,14));if(z.why)return tell(f,{t:'no',why:z.why});conns.set(z.k,{cid:f,last:Date.now(),sent:'',q:0});push();return}
+    const e=[...conns].find(([,o])=>o.cid===f);if(!e)return tell(f,{t:'who'});const [k,o]=e;o.last=Date.now();
+    if(m.t==='ping'){tell(f,{t:'pong'});if(m.q!==o.q){o.sent='';push()}}
+    if(m.t==='act')act(k,m.m)},()=>ask({t:'claim',dev:DEV,at}))};
+const enter=(pid,nm)=>{if(!pid||!nm)return {why:'Poné tu nombre.'};
+  let p=S.players.find(q=>q.pid===pid);
+  if(!p){const same=S.players.find(q=>norm(q.name)===norm(nm));
+    if(same&&(same.k===S.host||same.on&&Date.now()-(conns.get(same.k)?.last||0)<6000))return {why:'Ya hay alguien con ese nombre. Poné otro, o esperá unos segundos si eras vos.'};
+    if(same)p=same;else{if(S.players.length>=MAX)return {why:'La sala está llena.'};p={k:++S.seq,name:nm};S.players.push(p)}p.pid=pid}
+  p.on=true;return {k:p.k}};
+const remember=()=>{ses('role',{role:S?'host':'join',code});history.replaceState(null,'','#'+code)};
+const create=()=>{code=newCode();S={code,host:1,seq:1,players:[{k:1,pid:PID,name,on:true}],phase:'lobby',game:0,card:0,results:[],turn:0,decks:null,own:{},five:[],num:0,ban:[],clues:{},list:[],gone:false};
+  mode='room';remember();serve();push()};
+const resume=()=>{S=loc('host').S;if(!S.decks)S.decks=freshDecks();conns.clear();code=S.code;S.players.forEach(p=>p.on=p.k===S.host);P(S.host).pid=PID;name=P(S.host).name;mode='room';remember();serve();push()};
+const saved=()=>{const h=loc('host');return h&&h.S&&Date.now()-h.at<432e5?h.S:null};
+
+/* Invitado */
+let lastMsg=0,startAt=0;
+const hi=()=>ask({t:'hi',pid:PID,name});
+const dial=()=>{startAt=Date.now();online=false;openNet('/c/'+CID,(f,m)=>{if(S||mode!=='room'||!m)return;lastMsg=Date.now();
+  if(m.t==='no'){stop();mode='home';view=null;err=m.why;$('#dlg').close();draw();return}
+  if(m.t==='who')hi();
+  if(m.t==='v'&&m.q>lastQ){lastQ=m.q;online=true;tries=0;view=m.v;draw()}
+  else if(m.t==='pong'&&view&&!online){online=true;draw()}},()=>{if(!S&&!online)hi()})};
+const join=()=>{mode='room';view=null;tries=0;lastQ=0;remember();dial();draw()};
+const stop=()=>{shut(net);net=null;online=false;ses('role',null)};
+
+/* Latido: detecta cortes y reconecta solo */
+let beat=Date.now();
+const tick=()=>{const now=Date.now(),gap=now-beat;beat=now;if(mode!=='room')return;
+  if(gap>15000&&!document.hidden){if(S){conns.forEach(o=>o.last=now);serve()}else dial();draw();return} // el celu estuvo dormido
+  if(S){if(gap>7000)conns.forEach(o=>o.last=now);
+    let ch=false;conns.forEach((o,k)=>{if(now-o.last>11000){conns.delete(k);const p=P(k);if(p){p.on=false;ch=true}}});if(ch)push();
+    if(!net)serve()
+  }else if(online){if(now-lastMsg>11000&&gap<7000){online=false;startAt=now;hi();draw()}else ask({t:'ping',q:lastQ})}
+  else{tries++;hi();if(!up()&&now-startAt>25000)dial();draw()}};
+setInterval(tick,2500);
+
+/* ===== Modo un solo celu: solo muestra listas de 5 palabras ===== */
+let solo=null;
+const soloGo=d=>{if(!solo)solo={decks:freshDecks(),past:[],i:-1};solo.i=Math.max(0,solo.i+d);if(!solo.past[solo.i])solo.past[solo.i]=five(solo,rnd(4)?null:ownTake(1)[0]);mode='solo';ses('role',{role:'solo',solo});draw()};
+
+let lock=null;const awake=async()=>{try{if(mode!=='home'&&!document.hidden&&(!lock||lock.released))lock=await navigator.wakeLock?.request('screen')}catch{}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();awake()}});
+const send=m=>{if(S)act(S.host,m);else if(online)ask({t:'act',m})};
+
+/* ===== Dibujo ===== */
+const COL=[['#ff8a3d','#e36a20'],['#8fe0f0','#5bbfd6'],['#ff4f6d','#d42f50'],['#ffffff','#d9dcf5'],['#b58cff','#8f63e0'],['#ffa6c9','#e87fa9'],['#7fd87a','#57b553'],['#d9a066','#b57e46'],['#5f7bff','#3f58da'],['#ffe27a','#e3bd3c']];
+const SH=['M14 80V44a36 34 0 0 1 72 0V80Z','M10 80V34L20 8l16 14h28L80 8l10 26V80Z','M8 80C8 30 30 10 50 10S92 30 92 80Z','M16 80V24q0-12 12-12h44q12 0 12 12V80Z'];
+const bug=k=>{const [a,b]=COL[(k-1)%COL.length],d=SH[(k-1)%SH.length],one=k%5===2,id='b'+k+'-'+(bug.n=(bug.n||0)+1);
+  return `<svg viewBox="0 0 100 80" aria-hidden="true"><clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${a}"/><path d="M72 0H100V80H76Z" fill="${b}" clip-path="url(#${id})"/>${one?'<circle cx="48" cy="38" r="13" fill="#fff"/><circle cx="50" cy="40" r="6" fill="#2b1238"/>':'<circle cx="36" cy="38" r="9" fill="#fff"/><circle cx="62" cy="38" r="9" fill="#fff"/><circle cx="38" cy="39" r="4" fill="#2b1238"/><circle cx="64" cy="39" r="4" fill="#2b1238"/>'}<path d="M40 58q9 7 18 0" stroke="#2b1238" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`};
+const qr=()=>{if(!window.qrcode)return '';const q=qrcode(0,'M');q.addData(link());q.make();const n=q.getModuleCount();let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c} ${r}h1v1h-1z`;return `<svg viewBox="-2 -2 ${n+4} ${n+4}" role="img" aria-label="Código QR para entrar a la sala" shape-rendering="crispEdges"><path d="${d}" fill="#2b1238"/></svg>`};
+const crew=(v,kick)=>`<ul class="crew">${v.ps.map(p=>`<li class="${p.on?'':'off'}">${bug(p.k)}${esc(p.n)}${p.k===v.me?'<small>Sos vos</small>':p.on?'':'<small>Sin conexión</small>'}${kick&&p.k!==v.host?`<button data-a="kick" data-k="${p.k}" aria-label="Sacar a ${esc(p.n)}">Sacar</button>`:''}</li>`).join('')}</ul>`;
+const RULES=`<details id="rules"><summary>Cómo se juega</summary><ol><li>Es cooperativo: entre todos suman la mayor cantidad de puntos posible en 13 cartas.</li><li>En cada carta, a uno le toca adivinar. Elige un número del 1 al 5 y los demás ven la palabra secreta.</li><li>Sin hablar, cada uno escribe una pista de una sola palabra.</li><li>Las pistas repetidas se anulan solas. Anulen también a mano las que sean casi iguales, como “bailar” y “baile”.</li><li>No valen la misma palabra, sus derivadas, traducciones ni palabras inventadas.</li><li>Quien adivina ve las pistas que quedaron y tiene un solo intento. También puede pasar.</li><li>Los números 1 y 2 son palabras fáciles y valen 1 punto. El 3 y el 4 son medias y valen 2. El 5 es difícil o compuesta y vale 3.</li><li>Si acierta, suman los puntos de la palabra. Si pasa, no suman. Si falla, se juega una carta menos. Si era la última, pierden 1 punto.</li></ol><p><b>Con un solo celu:</b> muestra solo las 5 palabras. Las pistas las escriben en papel y los puntos los llevan ustedes.</p></details>`;
+const bar=v=>`<div class="bar"><span>Carta ${v.card} de ${v.tot} · ${v.sc} ${v.sc===1?'punto':'puntos'}</span><button data-a="dlg">Sala</button></div><div class="track" aria-hidden="true">${Array.from({length:v.tot},(_,i)=>`<i class="${i<v.card?'ok':''}"></i>`).join('')}</div>`;
+const names=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a.at(-1);
+const missing=v=>names(v.ps.filter(p=>!p.turn&&!p.done).map(p=>esc(p.n)));
+const clues=(l,tap)=>`<ul class="list">${l.map((o,i)=>`<li class="${o.x?'x':''}"><div><span>${esc(o.t)}</span><small>${esc(o.n)}${o.x?' · anulada':''}</small></div>${tap?`<button data-a="x" data-i="${i}" data-x="${o.x?0:1}">${o.x?'Recuperar':'Anular'}</button>`:''}</li>`).join('')}</ul>`;
+const word=(t,w)=>`<div class="word pop"><p>${t}</p><p class="big">${esc(w)}</p></div>`;
+const live=(id,h)=>`<div data-live="${id}" style="display:contents">${h}</div>`;
+const RES={ok:'¡Acertó!',pass:'Pasó',bad:'Falló'};
+// Cada pantalla devuelve [html, clave]. Con clave, solo se refrescan las partes "live" para no tocar lo que se está escribiendo.
+const V={
+home:()=>{const h=location.hash.slice(1).toUpperCase(),inv=/^[A-Z]{4}$/.test(h)?h:'',old=saved();
+  return [$('#art').innerHTML+`<h1>Pista única</h1>${old?`<button class="${inv&&inv!==old.code?'sec':'go'}" data-a="resume">Retomar mi sala ${esc(old.code)}</button>`:''}
+<form id="f-home"><div><label for="name">Tu nombre</label><input id="name" maxlength="14" autocomplete="off" spellcheck="false" value="${esc(name)}"></div>
+<p class="err" role="alert">${esc(err)}</p>
+${inv?`<button class="go" name="go" value="inv">Entrar a la sala ${inv}</button>`:`<button class="go" name="go" value="new">Crear una sala</button>
+<div class="row"><div><label for="room">O entrá a una con su código</label><input id="room" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="4 letras"></div><button class="sec" style="min-height:56px" name="go" value="join">Entrar</button></div>`}</form>
+${inv?'':'<button class="sec" data-a="solo">Jugar con un solo celu</button>'}
+${inv?'<button class="alt" data-a="nohash">Crear otra sala o usar otro código</button>':''}${RULES}${small('<a href="./" style="color:inherit">Otros juegos</a> · Versión '+VER)}`,'home'+inv+err+(old?old.code:'')]},
+solo:()=>[`<div class="bar"><h2 style="flex:1">Lista ${solo.i+1}</h2><button data-a="solo-out">Salir</button></div><p>Que no la vea quien adivina.</p><ul class="list solo">${solo.past[solo.i].map((w,i)=>`<li><b>${i+1}</b><div>${esc(w)}<small>${NAME[i]} · ${pts(PTS[i])}</small></div></li>`).join('')}</ul><div class="push"><button class="go" data-a="solo">Continuar</button>${solo.i?'<button class="alt" data-a="solo-back">Volver a la lista anterior</button>':''}</div>`],
+wait:()=>[`<h2>Conectando con la sala ${esc(code)}</h2><p>${up()?'Este celu ya está conectado. Falta que responda la sala.':'Buscando el servidor…'}</p>${tries>3?`<div class="word" style="text-align:left">${up()?`<p>La sala no responde todavía. Sigo probando. Revisen:</p><ol style="margin-top:8px"><li>Que el código sea ${esc(code)}.</li><li>Que quien creó la sala tenga el juego abierto en pantalla.</li><li>Que los dos tengan algún número de servidor en común, abajo de todo.</li><li>Que hayan recargado la página: todos tienen que tener la versión ${VER}.</li></ol>`:'<p>Este celu no llega al servidor. Revisá internet, o probá cambiando entre wifi y datos.</p>'}</div>`:''}<div class="push"><button class="alt" data-a="home">Cancelar</button>${small(stat())}</div>`],
+lobby:v=>{const need=MIN-v.ps.length;return [`<div class="bar"><h2 style="flex:1">${v.H?'Tu sala':'Ya estás adentro'}</h2><button data-a="leave">${v.H?'Cerrar':'Salir'}</button></div>
+<div class="code"><p>Código de la sala</p><b>${esc(v.code)}</b>${v.H?qr()+'<p>Escaneen con la cámara o entren con el link</p>':''}</div>
+<button class="sec" data-a="share">Compartir el link</button>
+${live('crew',crew(v,v.H))}
+${v.H?`<details id="own-box"><summary>Sumar palabras de la familia</summary><label for="own">Separadas por coma</label><textarea id="own" placeholder="La quinta, tío Beto, el Falcon">${esc(loc('own')||'')}</textarea><p style="margin-top:8px">Aparecen mezcladas, en cartas al azar. Quedan guardadas solo en este celu.</p></details>`:''}
+<div class="push">${live('st',small(stat()))}${live('go',v.H?`<button class="go" data-a="start" ${need>0?'disabled':''}>${need>0?need===1?'Falta 1 para empezar':`Faltan ${need} para empezar`:`Empezar con ${v.ps.length} jugadores`}</button><p class="mid">No cierres esta pantalla: tu celu coordina la partida.</p>`:`<p class="mid">Esperando que ${esc(v.ps.find(p=>p.k===v.host)?.n||'')} empiece la partida.</p>`)}</div>`,'lobby'+v.code+v.H]},
+pick:v=>v.T?[bar(v)+`<h2>Te toca adivinar</h2><p>Elegí un número. Cuanto más alto, más difícil la palabra y más puntos vale.</p><div class="five">${[1,2,3,4,5].map(i=>`<button data-a="pick" data-n="${i}" ${v.ban.includes(i)?'disabled':''} aria-label="${i}, ${NAME[i-1]}, ${pts(PTS[i-1])}">${i}<small>${NAME[i-1]} · ${pts(PTS[i-1])}</small></button>`).join('')}</div>${v.ban.length?'<p>No conocían esa palabra. Elegí otro número.</p>':''}`]
+ :[bar(v)+`<h2>Adivina ${esc(v.tn)}</h2><p>Está eligiendo un número. Que no te vea la pantalla.</p><ul class="list">${v.five.map((w,i)=>`<li class="${v.ban.includes(i+1)?'ban':''}"><b>${i+1}</b><div>${esc(w)}<small>${NAME[i]} · ${pts(PTS[i])}</small></div></li>`).join('')}</ul>`],
+write:v=>{const force=v.H&&v.any?`<button class="sec" data-a="force">Seguir sin esperar</button>`:'';
+ if(v.T)return [bar(v)+`<h2>Elegiste el ${v.num}</h2><p>Los demás están escribiendo sus pistas.</p>${crew({...v,ps:v.ps.filter(p=>!p.turn&&p.done)},false)}<p>Falta ${missing(v)}.</p><div class="push">${force}</div>`];
+ if(v.mine)return [bar(v)+word('La palabra secreta es',v.word)+`<div class="word"><p>Tu pista</p><p class="big">${esc(v.mine)}</p></div><p class="mid">Falta ${missing(v)}.</p><div class="push">${force}<button class="alt" data-a="edit">Cambiar mi pista</button></div>`];
+ return [bar(v)+word(`La palabra secreta es · ${NAME[v.num-1]}, ${pts(PTS[v.num-1])}`,v.word)+`<form id="f-clue"><div><label for="c0">Tu pista, en una sola palabra</label><input id="c0" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done"></div><p class="err" id="e-clue" role="alert"></p><button class="go">Mandar</button></form>${live('miss',`<p class="mid">Falta ${missing(v)}.</p>`)}<div class="push">${live('force',force)}<button class="alt" data-a="other" data-n="${v.num}">No la conocemos, que elija otra</button></div>`,'write'+v.card+v.num+v.word]},
+compare:v=>v.T?[bar(v)+`<h2>Ya casi</h2><p>Los demás están revisando las pistas repetidas.</p>`]
+ :[bar(v)+`<h2>Revisen las pistas</h2><p>La palabra es <b>${esc(v.word)}</b>. Las iguales ya están anuladas. Anulen también las casi iguales y las que no valen.</p>${clues(v.list,true)}<div class="push"><button class="go" data-a="show">Mostrárselas a ${esc(v.tn)}</button></div>`],
+guess:v=>v.T?[bar(v)+`<h2>¿Qué palabra es?</h2>${v.list.length?`<ul class="signs">${v.list.map(o=>`<li>${bug(o.k)}<p>${esc(o.t)}<small>${esc(o.n)}</small></p></li>`).join('')}</ul>`:'<p>Se anularon todas las pistas. Podés arriesgar o pasar.</p>'}${v.lost&&v.list.length?`<p>${v.lost===1?'Se anuló 1 pista.':`Se anularon ${v.lost} pistas.`}</p>`:''}<form id="f-ans"><div><label for="ans">Tu respuesta. Tenés un solo intento</label><input id="ans" maxlength="40" autocomplete="off" spellcheck="false" enterkeyhint="done"></div><button class="go">Responder</button></form><button class="alt" data-a="pass">Paso</button>`,'guess'+v.card]
+ :[bar(v)+word(`${esc(v.tn)} tiene que adivinar`,v.word)+`<p>Está viendo las pistas. No digan nada.</p>${clues(v.list)}`],
+judge:v=>v.T?[bar(v)+word('Dijiste',v.ans)+`<p class="mid">Los demás deciden si vale.</p>`]
+ :[bar(v)+word(`${esc(v.tn)} dijo`,v.ans)+word('La palabra era',v.word)+`<p class="mid">¿Se lo dan por bueno?</p><div class="push"><button class="go" data-a="judge" data-ok="1">Vale, es lo mismo</button><button class="sec" data-a="judge" data-ok="0">No, falló</button></div>`],
+result:v=>[bar(v)+`<h2 class="mid" style="font-size:46px">${RES[v.res]}</h2>${v.res==='ok'?`<p class="mid"><b>Suman ${pts(v.pts)}</b></p>`:v.res==='bad'?`<p class="mid"><b>${v.over?'Pierden 1 punto':'Se pierde una carta: quedan '+(v.tot-v.card)}</b></p>`:''}${word('La palabra era',v.word)}${v.ans&&v.res!=='ok'?`<p class="mid">${esc(v.tn)} dijo “${esc(v.ans)}”.</p>`:''}${clues(v.list)}${v.H?`<details><summary>Corregir el resultado</summary><div class="res">${Object.entries({ok:'Acertó',pass:'Pasó',bad:'Falló'}).map(([r,t])=>`<button data-a="fix" data-r="${r}">${t}</button>`).join('')}</div></details>`:''}<div class="push"><button class="go" data-a="next" data-card="${v.card}">${v.over?'Ver el puntaje final':'Siguiente carta'}</button></div>`],
+end:v=>[`<div class="bar"><h2 style="flex:1">Terminó la partida</h2><button data-a="dlg">Sala</button></div><div class="score pop">${v.sc}</div><p class="mid">${v.sc===1?"punto":"puntos"}. Acertaron ${v.hits} de ${v.tot} ${v.tot===1?"carta":"cartas"}.</p><h2 class="mid">${v.hits===13?'Perfecto. Se leen la mente.':v.hits>=11?'Tremendo equipo':v.hits>=8?'Muy bien, están conectados':v.hits>=5?'Bien, pero hay revancha':'Esto pide revancha ya'}</h2>${crew(v)}<div class="push">${v.H?'<button class="go" data-a="start">Otra partida</button><button class="alt" data-a="lobby">Volver a la sala</button>':'<p class="mid">Quien creó la sala puede arrancar otra.</p>'}</div>`]};
+const dlg=()=>{const v=view,d=$('#dlg');if(!v){d.close();return}d.innerHTML=`<div><div class="bar"><h2 style="flex:1">Sala ${esc(v.code)}</h2><button data-a="close">Volver</button></div><div class="code">${qr()}<p>Para sumar a alguien o volver a entrar</p></div><button class="sec" data-a="share">Compartir el link</button>${crew(v,v.H)}${v.H&&['pick','write','compare','guess'].includes(v.f)?`<button class="sec" data-a="skip">Saltear el turno de ${esc(v.tn)}</button>`:''}${small(stat())}${RULES.replace('id="rules"','')}<button class="alt" data-a="leave">${v.H?'Cerrar la sala para todos':'Salir de la partida'}</button></div>`};
+let last='';
+const draw=()=>{const app=$('#app'),s=mode!=='room'?mode:view?view.f:'wait';let [h,key]=V[s](view);
+  document.body.className=mode==='room'&&view&&view.T&&!['lobby','end'].includes(s)?'guess':'';
+  $('#net').textContent=!window.mqtt?'No se pudo cargar la parte de conexión. Revisá internet y recargá la página.':mode==='room'&&view?(S?(up()?'':'Conectando la sala…'):online?'':'Se cortó la conexión. Reconectando…'):'';
+  const id=s+'|'+(key||h.replace(/b\d+-\d+/g,''));
+  if(id===last){const t=document.createElement('template');t.innerHTML=h;app.querySelectorAll('[data-live]').forEach(e=>{const n=t.content.querySelector(`[data-live="${e.dataset.live}"]`);if(n&&n.innerHTML.replace(/b\d+-\d+/g,'')!==e.innerHTML.replace(/b\d+-\d+/g,''))e.innerHTML=n.innerHTML})}
+  else{const was=last.split('|')[0],keep=was===s?scrollY:0;app.innerHTML=h;scrollTo(0,keep);last=id}
+  if($('#dlg').open)dlg()};
+
+/* ===== Toques ===== */
+const leave=()=>{$('#dlg').close();if(S){S.players.forEach(p=>{const c=conns.get(p.k);if(c)tell(c.cid,{t:'no',why:'Se cerró la sala.'})});loc('host',null);S=null;conns.clear()}
+  else ask({t:'act',m:{a:'bye'}});
+  const n=net;net=null;online=false;ses('role',null);setTimeout(()=>shut(n),1000);
+  history.replaceState(null,'',location.href.split('#')[0]);mode='home';view=null;err='';draw()};
+const share=async b=>{const u=link();try{if(navigator.share){await navigator.share({title:'Pista única',text:`Entrá a jugar a Pista única. Sala ${code}`,url:u});return}await navigator.clipboard.writeText(u);b.textContent='Link copiado'}catch(e){if(e.name!=='AbortError')b.textContent=u}};
+const tap=e=>{const b=e.target.closest('[data-a]');if(!b)return;const d=b.dataset;awake();
+  switch(d.a){
+  case 'resume':err='';resume();break;
+  case 'nohash':history.replaceState(null,'',location.href.split('#')[0]);err='';draw();break;
+  case 'home':stop();mode='home';err='';draw();break;
+  case 'solo':soloGo(1);break;
+  case 'solo-back':soloGo(-1);break;
+  case 'solo-out':solo=null;mode='home';ses('role',null);draw();break;
+  case 'dlg':dlg();$('#dlg').showModal();break;
+  case 'close':$('#dlg').close();break;
+  case 'leave':if(d.sure)leave();else{d.sure=1;b.textContent='¿Seguro? Tocá de nuevo'}break;
+  case 'kick':if(d.sure)send({a:'kick',k:+d.k});else{d.sure=1;b.textContent='¿Seguro?'}break;
+  case 'share':share(b);break;
+  case 'skip':$('#dlg').close();send({a:'skip'});break;
+  default:send({a:d.a,n:+d.n,i:+d.i,x:d.x==='1',ok:d.ok==='1',r:d.r,card:+d.card})}};
+$('#app').addEventListener('click',tap);$('#dlg').addEventListener('click',tap);
+$('#app').addEventListener('input',e=>{if(e.target.id==='own'){loc('own',e.target.value);loc('ownused',[])};if(e.target.id==='name')name=e.target.value});
+$('#app').addEventListener('submit',e=>{e.preventDefault();awake();const id=e.target.id;
+  if(id==='f-home'){const go=e.submitter?.value;name=$('#name').value.trim();const r=($('#room')?.value||location.hash.slice(1)).trim().toUpperCase();
+    if(!norm(name))err='Poné tu nombre.';else if(go!=='new'&&!/^[A-Z]{4}$/.test(r))err='El código tiene 4 letras.';
+    else{err='';loc('name',name);if(go==='new')create();else{code=r;join()}return}
+    const rv=$('#room')?.value||'';draw();if($('#room'))$('#room').value=rv}
+  if(id==='f-clue'){const c=$('#c0').value.trim(),m=badClue(c,view.word);$('#e-clue').textContent=m;if(!m)send({a:'clue',c})}
+  if(id==='f-ans'&&norm($('#ans').value))send({a:'ans',t:$('#ans').value})});
+addEventListener('hashchange',()=>{if(mode==='home')draw()});
+
+/* ===== Arranque: si se recargó la página, vuelve solo a la partida ===== */
+const role=ses('role'),sv=saved();
+if(role?.role==='host'&&sv?.code===role.code)resume();
+else if(role?.role==='solo'&&role.solo?.past?.length){solo=role.solo;soloGo(0)}
+else if(role?.role==='join'&&name&&(!location.hash||location.hash.slice(1).toUpperCase()===role.code)){code=role.code;join()}
+else draw();
+}</script></body></html>
